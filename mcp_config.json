@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "seq": {
+      "command": "mcp-server-sequential-thinking",
+      "args": []
+    },
+    "apex-memory": {
+      "command": "apex-memory-mcp",
+      "args": []
+    }
+  }
+}
