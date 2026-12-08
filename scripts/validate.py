@@ -111,6 +111,43 @@ def validate_repo(root: str) -> int:
     return 0
 
 
+def update_baseline(root: str) -> int:
+    skills_dir = os.path.join(root, "skills")
+    baseline_path = os.path.join(root, "scripts", "baseline.json")
+    baseline = {"skills": {}}
+    for name in sorted(os.listdir(skills_dir)):
+        sdir = os.path.join(skills_dir, name)
+        if not os.path.isdir(sdir):
+            continue
+        raw = open(os.path.join(sdir, "SKILL.md"), "r", encoding="utf-8").read()
+        req_secs = [s for s in ("## The Prime Directive", "## When to Use", "## The Protocol", "## Cognitive Traps", "## Guardrails", "## Connections") if s in raw]
+        refs = {}
+        ref_dir = os.path.join(sdir, "references")
+        if os.path.isdir(ref_dir):
+            for rf in sorted(os.listdir(ref_dir)):
+                rp = os.path.join(ref_dir, rf)
+                if os.path.isfile(rp):
+                    rraw = open(rp, "r", encoding="utf-8").read()
+                    refs[rf] = {
+                        "min_lines": len(rraw.splitlines()),
+                        "required_sections": [s for s in ("## Mission", "## Output contract") if s in rraw],
+                    }
+        baseline["skills"][name] = {
+            "min_lines": len(raw.splitlines()),
+            "required_sections": req_secs,
+            "references": refs,
+        }
+    with open(baseline_path, "w", encoding="utf-8") as f:
+        json.dump(baseline, f, indent=2, sort_keys=True)
+        f.write("\n")
+    print(f"BASELINE UPDATED: {len(baseline['skills'])} skills")
+    return 0
+
+
 if __name__ == "__main__":
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if "--update-baseline" in sys.argv:
+        if validate_repo(repo_root) != 0:
+            sys.exit(1)
+        sys.exit(update_baseline(repo_root))
     sys.exit(validate_repo(repo_root))

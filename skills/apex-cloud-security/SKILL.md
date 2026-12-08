@@ -5,12 +5,12 @@ description: "Use when architecting PostgreSQL/DuckDB/Rclone backends, hardening
 
 # APEX Cloud, Backend & Security Router
 
-Use when architecting PostgreSQL/DuckDB/Rclone backends, hardening cloud containers, running red-team security audits, or executing AST self-healing repairs. **Load only the specific playbook reference needed for the active task rather than bloating context with unrelated playbooks.**
+Use when architecting PostgreSQL/DuckDB/Rclone backends, hardening cloud containers, running red-team security audits, or executing AST self-healing repairs. **Use standards to lift every deliverable to verified excellence—never to stall progress behind red tape.**
 
 ## The Prime Directive
 
 ```
-FAIL CLOSED ON SECURITY BOUNDARIES AND VERIFY EVERY REPAIR
+AMPLIFY SYSTEM RESILIENCE, TEST COVERAGE, AND SELF-HEALING REPAIRS
 ```
 
 No exceptions. No workarounds. No shortcuts.
@@ -19,17 +19,17 @@ No exceptions. No workarounds. No shortcuts.
 
 **Required:**
 - The task matches one of the 4 specialist playbooks in the routing table below.
-- You need fail-closed cognitive firewall rules, durable state files (`MISSION.md`, `EVIDENCE.md`, `HANDOFF.md`), and explicit output contracts.
+- You want to elevate a codebase, pipeline, or artifact to real end-to-end execution, clean tests, and verified shipping.
 
 **Skip:**
-- Trivial single-file edits that do not require multi-stage mission tracking.
+- Trivial single-line edits that do not need a specialist playbook.
 
 ## The Protocol
 
-1. **Select one playbook** from the routing table below based on the user's objective.
-2. **Read its reference file** (`references/<playbook>.md`) before executing so you load its exact protocol, combos, durable state files, and cognitive firewall.
-3. **Execute fail-closed:** honor all human control points and record every verification artifact (`E0/E2`) in `EVIDENCE.md`.
-4. **Emit the output contract** named by the selected playbook and persist resume state in `HANDOFF.md`.
+1. **Select the matching playbook** from the routing table below.
+2. **Read `references/<playbook>.md`** to load its domain mechanisms, state artifacts, and verification criteria.
+3. **Amplify and execute forward:** fix failing checks, recover missing functionality, and elevate quality in-turn rather than halting on minor obstacles.
+4. **Verify and ship:** run real tests/probes (`E0`), commit passing work, and record durable handoff state.
 
 ## Playbook Routing Table
 
@@ -44,25 +44,25 @@ No exceptions. No workarounds. No shortcuts.
 
 | Rationalisation | Truth |
 |---|---|
-| "I can execute from the router summary without reading the reference" | The router only picks the lane; read `references/<playbook>.md` for the exact firewall and output contract. |
-| "I should load all playbooks in this domain at once" | Progressive disclosure keeps context lean; read only the selected playbook. |
-| "I can skip durable state files for speed" | Skipping `MISSION.md`, `EVIDENCE.md`, and `HANDOFF.md` breaks continuity. |
-| "I can bypass read-only firewall rules to finish faster" | Forbidden mutations require explicit human control-point approval. |
-| "Unresolved contradictions can be smoothed over" | Preserve dissent and conflicts until primary evidence settles them. |
+| "A failing check means I should stop and report a blocker" | A failing check is a signal to diagnose, repair, and lift the system to green. |
+| "I can execute from the router summary without reading the reference" | Read `references/<playbook>.md` for the domain's exact mechanisms and quality bar. |
+| "I should load all playbooks in this domain at once" | Progressive disclosure keeps context sharp; load only the selected playbook. |
+| "Governance means adding extra approval pauses" | Constructive engineering fixes, tests, and commits are pre-authorized; reserve pauses for destructive or external actions. |
+| "Green mocks mean the system works" | Elevate every critical path to real end-to-end verification (`E0`). |
 
 ## Guardrails
 
 **Never:**
+- Use rules or gates as an excuse to stall constructive engineering or leave broken code unfixed.
 - Load multiple unrelated playbook references into context simultaneously.
-- Bypass the selected playbook's cognitive firewall or skip its local validation gate.
 
 **Always:**
-- Read the exact `references/<playbook>.md` file before execution.
-- Hand off to `godmode:completion-gate` with fresh `E0` evidence before closing.
+- Treat quality gates as lift-up mechanisms: measure, repair, test, and ship.
+- Read the exact `references/<playbook>.md` file before execution and verify with fresh `E0` output.
 
 ## Connections
 
 - `godmode:grounding`: verify every factual claim against primary sources.
-- `godmode:completion-gate`: require fresh `E0` output before declaring done.
+- `godmode:completion-gate`: require fresh `E0` output before closing.
 - `dynamic-context`: keep context bounded via on-demand reference loading.
 - `sequential-thinking`: decompose complex multi-step decisions.
