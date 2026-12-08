@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import sys
@@ -19,12 +20,22 @@ def validate_repo(root: str) -> int:
         print("FAIL: missing skills/ directory")
         return 1
 
+    baseline_path = os.path.join(root, "scripts", "baseline.json")
+    baseline = {}
+    if os.path.isfile(baseline_path):
+        with open(baseline_path, "r", encoding="utf-8") as f:
+            baseline = json.load(f).get("skills", {})
+
     skills = sorted(d for d in os.listdir(skills_dir) if os.path.isdir(os.path.join(skills_dir, d)))
     if not skills:
         print("FAIL: no skill directories found")
         return 1
 
     errors = []
+    for req_skill in sorted(baseline):
+        if req_skill not in skills:
+            errors.append(f"{req_skill}: missing from skills/ (baseline regression)")
+
     for name in skills:
         sdir = os.path.join(skills_dir, name)
         if os.path.islink(sdir):
@@ -36,6 +47,7 @@ def validate_repo(root: str) -> int:
             continue
 
         raw = open(skill_md, "r", encoding="utf-8").read()
+        nlines = len(raw.splitlines())
         nbytes = len(raw.encode("utf-8"))
         if nbytes > 20000:
             errors.append(f"{name}: exceeds 20000 bytes ({nbytes})")
@@ -67,6 +79,28 @@ def validate_repo(root: str) -> int:
             tpath = os.path.join(sdir, target.split("#")[0])
             if not os.path.exists(tpath):
                 errors.append(f"{name}: broken relative link {target}")
+
+        base_entry = baseline.get(name)
+        if base_entry:
+            if nlines < base_entry.get("min_lines", 0):
+                errors.append(f"{name}: line count regression ({nlines} < {base_entry['min_lines']})")
+            for sec in base_entry.get("required_sections", []):
+                if sec not in raw:
+                    errors.append(f"{name}: missing required section '{sec}'")
+            for rf, rspec in base_entry.get("references", {}).items():
+                rp = os.path.join(sdir, "references", rf)
+                if not os.path.isfile(rp):
+                    errors.append(f"{name}: missing reference {rf}")
+                    continue
+                rraw = open(rp, "r", encoding="utf-8").read()
+                rlines = len(rraw.splitlines())
+                if rlines < rspec.get("min_lines", 0):
+                    errors.append(f"{name}/references/{rf}: line count regression ({rlines} < {rspec['min_lines']})")
+                for rsec in rspec.get("required_sections", []):
+                    if rsec not in rraw:
+                        errors.append(f"{name}/references/{rf}: missing required section '{rsec}'")
+                if HARDCODED_PATH_PATTERN.search(rraw):
+                    errors.append(f"{name}/references/{rf}: contains hardcoded path")
 
     if errors:
         for e in errors:

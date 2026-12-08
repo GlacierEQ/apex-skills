@@ -1,0 +1,11 @@
+{
+  "apex-skills-guard": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 ./hooks/guard.py",
+        "timeout": 10
+      }
+    ]
+  }
+}

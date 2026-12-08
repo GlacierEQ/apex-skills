@@ -1,0 +1,389 @@
+{
+  "skills": {
+    "apex-architecture-foundry": {
+      "min_lines": 72,
+      "references": {
+        "apex-agent-architect-core.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-architectural-evolution-engine.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-autonomous-agent-foundry.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-autonomous-software-engineering.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-capability-foundry.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-genius-mastery.md": {
+          "min_lines": 64,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-polyglot-rosetta.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-strong-smart-execution-engine.md": {
+          "min_lines": 45,
+          "required_sections": [
+            "## Mission"
+          ]
+        }
+      },
+      "required_sections": [
+        "## The Prime Directive",
+        "## When to Use",
+        "## The Protocol",
+        "## Cognitive Traps",
+        "## Guardrails",
+        "## Connections"
+      ]
+    },
+    "apex-cloud-mesh": {
+      "min_lines": 78,
+      "references": {},
+      "required_sections": []
+    },
+    "apex-cloud-security": {
+      "min_lines": 68,
+      "references": {
+        "apex-backend-infrastructure-engine.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-cybersecurity-sentinel.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-secure-cloud-foundry.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-self-healing-forge.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        }
+      },
+      "required_sections": [
+        "## The Prime Directive",
+        "## When to Use",
+        "## The Protocol",
+        "## Cognitive Traps",
+        "## Guardrails",
+        "## Connections"
+      ]
+    },
+    "apex-compute-web-growth": {
+      "min_lines": 70,
+      "references": {
+        "apex-accelerated-compute-mesh.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-aerospace-sim.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-growth-intelligence.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-interactive-engine.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-vercel-web-foundry.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-web-build-system.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        }
+      },
+      "required_sections": [
+        "## The Prime Directive",
+        "## When to Use",
+        "## The Protocol",
+        "## Cognitive Traps",
+        "## Guardrails",
+        "## Connections"
+      ]
+    },
+    "apex-legal-forensics-suite": {
+      "min_lines": 69,
+      "references": {
+        "apex-casebuild-mesh.md": {
+          "min_lines": 83,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-forensic-litigation-sentinel.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-legal-forensic-powerhouse.md": {
+          "min_lines": 54,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-legal-warfare.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-voice-forensics.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        }
+      },
+      "required_sections": [
+        "## The Prime Directive",
+        "## When to Use",
+        "## The Protocol",
+        "## Cognitive Traps",
+        "## Guardrails",
+        "## Connections"
+      ]
+    },
+    "apex-orchestration-continuity": {
+      "min_lines": 74,
+      "references": {
+        "apex-adaptive-operations.md": {
+          "min_lines": 64,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-always-on-core.md": {
+          "min_lines": 93,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-dev-fork-orchestrator.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-fleet-harmonizer.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-omniversal-memory.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-orchestrator-mesh.md": {
+          "min_lines": 89,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-repository-continuity-steward.md": {
+          "min_lines": 61,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-safe-change-orchestrator.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-sovereign-runtime.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "far-away-party.md": {
+          "min_lines": 77,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        }
+      },
+      "required_sections": [
+        "## The Prime Directive",
+        "## When to Use",
+        "## The Protocol",
+        "## Cognitive Traps",
+        "## Guardrails",
+        "## Connections"
+      ]
+    },
+    "apex-research-docs": {
+      "min_lines": 66,
+      "references": {
+        "apex-docgen-synthesis.md": {
+          "min_lines": 50,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-max-research-engine.md": {
+          "min_lines": 65,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        }
+      },
+      "required_sections": [
+        "## The Prime Directive",
+        "## When to Use",
+        "## The Protocol",
+        "## Cognitive Traps",
+        "## Guardrails",
+        "## Connections"
+      ]
+    },
+    "dynamic-context": {
+      "min_lines": 124,
+      "references": {},
+      "required_sections": [
+        "## The Prime Directive",
+        "## When to Use",
+        "## The Protocol",
+        "## Cognitive Traps",
+        "## Guardrails",
+        "## Connections"
+      ]
+    },
+    "github-gem-seeker": {
+      "min_lines": 131,
+      "references": {},
+      "required_sections": [
+        "## The Prime Directive",
+        "## When to Use",
+        "## The Protocol",
+        "## Cognitive Traps",
+        "## Guardrails",
+        "## Connections"
+      ]
+    },
+    "godmode-unified": {
+      "min_lines": 62,
+      "references": {},
+      "required_sections": []
+    },
+    "legal-forensics": {
+      "min_lines": 56,
+      "references": {},
+      "required_sections": [
+        "## When to Use"
+      ]
+    },
+    "linkedin-suite": {
+      "min_lines": 44,
+      "references": {},
+      "required_sections": []
+    },
+    "notion-workspace": {
+      "min_lines": 49,
+      "references": {},
+      "required_sections": []
+    },
+    "sequential-thinking": {
+      "min_lines": 120,
+      "references": {},
+      "required_sections": [
+        "## The Prime Directive",
+        "## When to Use",
+        "## The Protocol",
+        "## Cognitive Traps",
+        "## Guardrails",
+        "## Connections"
+      ]
+    }
+  }
+}
