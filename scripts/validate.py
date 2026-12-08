@@ -10,6 +10,8 @@ SECRET_PATTERNS = [
     re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
 ]
 
+HARDCODED_PATH_PATTERN = re.compile(r"(?:/root/|/home/[A-Za-z0-9_.-]+/)")
+
 
 def validate_repo(root: str) -> int:
     skills_dir = os.path.join(root, "skills")
@@ -25,6 +27,9 @@ def validate_repo(root: str) -> int:
     errors = []
     for name in skills:
         sdir = os.path.join(skills_dir, name)
+        if os.path.islink(sdir):
+            errors.append(f"{name}: skill directory must not be a symlink")
+            continue
         skill_md = os.path.join(sdir, "SKILL.md")
         if not os.path.isfile(skill_md):
             errors.append(f"{name}: missing SKILL.md")
@@ -51,6 +56,9 @@ def validate_repo(root: str) -> int:
         for pat in SECRET_PATTERNS:
             if pat.search(raw):
                 errors.append(f"{name}: potential secret matched {pat.pattern}")
+
+        if HARDCODED_PATH_PATTERN.search(raw):
+            errors.append(f"{name}: contains hardcoded /root/ or /home/<user>/ path")
 
         for m in re.finditer(r"\[[^\]]+\]\(([^)]+)\)", raw):
             target = m.group(1)

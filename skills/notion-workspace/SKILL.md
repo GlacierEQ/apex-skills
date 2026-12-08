@@ -13,7 +13,7 @@ The Notion Workspace integration enables all AI agents across the estate to inte
 ## Architecture
 
 - **MCP Server**: `/usr/bin/notion-mcp-server --transport stdio`
-- **Environment**: `NOTION_TOKEN` (provided via environment or secrets vault `/root/.env/vault/`)
+- **Environment**: `NOTION_TOKEN` (provided via environment or secrets vault `$HOME/.env/vault/`)
 - **Transport**: Standard JSON-RPC 2.0 stdio
 
 ## Core Capabilities
