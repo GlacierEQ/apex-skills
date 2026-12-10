@@ -44,6 +44,17 @@ def _connect_ledger(db_path: Path) -> sqlite3.Connection:
         "parent_hash TEXT NOT NULL, "
         "event_hash TEXT NOT NULL)"
     )
+    # Enforce the chain at the database boundary, including writers from
+    # older releases that selected the head before acquiring a write lock.
+    # Installation is idempotent and does not rewrite existing receipts.
+    conn.execute(
+        "CREATE TRIGGER IF NOT EXISTS receipts_require_current_parent "
+        "BEFORE INSERT ON receipts FOR EACH ROW "
+        "WHEN NEW.parent_hash != COALESCE("
+        "(SELECT event_hash FROM receipts ORDER BY id DESC LIMIT 1), "
+        f"'{GENESIS_HASH}') "
+        "BEGIN SELECT RAISE(ABORT, 'stale receipt parent'); END"
+    )
     conn.commit()
     return conn
 
