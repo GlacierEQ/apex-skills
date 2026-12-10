@@ -1,6 +1,6 @@
 {
   "name": "apex-skills",
-  "version": "4.0.0",
+  "version": "4.2.0",
   "description": "Portable polyglot Tower-of-Babel & Master Coder skill pack (18 skills: apex-master-coder, polyglot-rosetta, C17, Rust, Zig, Go, TypeScript+Wasm, Lean 4, Python stdlib)",
   "type": "module",
   "main": ".opencode/plugins/apex-skills.js",

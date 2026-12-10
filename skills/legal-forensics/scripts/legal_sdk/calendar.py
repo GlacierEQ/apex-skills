@@ -172,30 +172,34 @@ def collect_estate_deadlines(cases_root: str, reference_date: date) -> List[Dict
         except Exception:
             pass
 
-    # 3. Procedural Court Hearings & Estate Triggers
-    events.append({
-        "suite": "casey_barton_suite",
-        "case": "NEXCOM_CVB_APEX_FORTRESS",
-        "title": "FPD Counsel Intake & Case Briefing Hearing (08:30 HST)",
-        "date": date(2027, 1, 12),
-        "days": (date(2027, 1, 12) - reference_date).days,
-        "urgency": calculate_urgency((date(2027, 1, 12) - reference_date).days),
-        "source": "FPD Intake Calendar / CVB E1295883 / E1295884",
-        "type": "COURT_HEARING",
-        "court": "United States District Court for the District of Hawaii (FPD Office)",
-    })
-
-    events.append({
-        "suite": "cherry_chan_portfolio",
-        "case": "CHERRY_NEX_NAVY_EXCHANGE_FTCA_CASE",
-        "title": "FTCA Six-Month Suit Filing Trigger (28 U.S.C. § 2675(a) Constructive Denial)",
-        "date": date(2027, 2, 28),
-        "days": (date(2027, 2, 28) - reference_date).days,
-        "urgency": calculate_urgency((date(2027, 2, 28) - reference_date).days),
-        "source": "01_FTCA_SIX_MONTH_SUIT_FILING_CLOCK.md:14",
-        "type": "STATUTORY_TRIGGER",
-        "court": "U.S. Navy / Department of Defense & U.S. District Court",
-    })
+    # 3. External Procedural Court Hearings & Custom Estate Triggers (Data/Code Separation)
+    custom_candidates = [
+        os.environ.get("APEX_LEGAL_EVENTS_FILE", ""),
+        os.path.join(os.path.expanduser("~"), ".config", "apex-legal", "events.json"),
+        os.path.join(cases_root, "custom_events.json") if cases_root else "",
+    ]
+    for ev_file in custom_candidates:
+        if not ev_file or not os.path.isfile(ev_file):
+            continue
+        try:
+            with open(ev_file, "r", encoding="utf-8") as fh:
+                loaded = json.load(fh)
+            for item in loaded if isinstance(loaded, list) else []:
+                ev_date = date.fromisoformat(str(item["date"]))
+                days = (ev_date - reference_date).days
+                events.append({
+                    "suite": str(item.get("suite", "primary_suite")),
+                    "case": str(item.get("case", "MATTER")),
+                    "title": str(item.get("title", "Scheduled Event")),
+                    "date": ev_date,
+                    "days": days,
+                    "urgency": calculate_urgency(days),
+                    "source": str(item.get("source", os.path.basename(ev_file))),
+                    "type": str(item.get("type", "COURT_HEARING")),
+                    "court": str(item.get("court", "Federal / State Court")),
+                })
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
 
     # Deduplicate with normalized keys
     deduped: Dict[str, Dict[str, Any]] = {}
@@ -298,14 +302,16 @@ def generate_html_calendar(events: List[Dict[str, Any]], reference_date: date) -
     due_1y_count = sum(1 for e in events if e["urgency"] in ("DUE <= 180 DAYS", "DUE <= 1 YEAR"))
     beyond_1y_count = sum(1 for e in events if e["urgency"] == "BEYOND 1 YEAR")
 
+    unique_suites = sorted({e["suite"] for e in events})
+    suite_index = {s: i for i, s in enumerate(unique_suites)}
     rows_html = []
     for idx, ev in enumerate(events, 1):
         color = get_urgency_color(ev["urgency"])
         sign = "+" if ev["days"] >= 0 else ""
         days_label = f"{sign}{ev['days']}d"
         gcal_url = generate_google_calendar_url(ev)
-        suite_badge = "cb-suite" if ev["suite"] == "casey_barton_suite" else "cc-suite"
-        suite_title = "Casey Barton" if ev["suite"] == "casey_barton_suite" else "Cherry Chan"
+        suite_badge = "cb-suite" if suite_index.get(ev["suite"], 0) % 2 == 0 else "cc-suite"
+        suite_title = ev["suite"].replace("_", " ").title()
 
         rows_html.append(f"""
         <tr class="event-row" data-urgency="{ev['urgency']}" data-suite="{ev['suite']}">
@@ -546,8 +552,7 @@ def generate_html_calendar(events: List[Dict[str, Any]], reference_date: date) -
       <button class="filter-btn" onclick="setFilter('DUE <= 90 DAYS', this)">Due &le; 90d ({due_90_count})</button>
       <button class="filter-btn" onclick="setFilter('DUE <= 1 YEAR', this)">Due &le; 1y ({due_1y_count})</button>
       <button class="filter-btn" onclick="setFilter('OVERDUE', this)">Overdue ({overdue_count})</button>
-      <button class="filter-btn" onclick="setFilter('casey_barton_suite', this)">Casey Barton Suite</button>
-      <button class="filter-btn" onclick="setFilter('cherry_chan_portfolio', this)">Cherry Chan Portfolio</button>
+      {''.join(f'<button class="filter-btn" onclick="setFilter(\'{s}\', this)">{s.replace("_", " ").title()}</button>' for s in unique_suites)}
     </div>
 
     <div class="table-container">
@@ -598,10 +603,8 @@ def generate_html_calendar(events: List[Dict[str, Any]], reference_date: date) -
           matchesFilter = (urgency === 'DUE <= 1 YEAR' || urgency === 'DUE <= 180 DAYS');
         }} else if (activeFilter === 'OVERDUE') {{
           matchesFilter = (urgency === 'OVERDUE');
-        }} else if (activeFilter === 'casey_barton_suite') {{
-          matchesFilter = (suite === 'casey_barton_suite');
-        }} else if (activeFilter === 'cherry_chan_portfolio') {{
-          matchesFilter = (suite === 'cherry_chan_portfolio');
+        }} else if (activeFilter !== 'all') {{
+          matchesFilter = (suite === activeFilter);
         }}
 
         r.style.display = (matchesQuery && matchesFilter) ? '' : 'none';
@@ -630,7 +633,7 @@ def build_calendar(
     cases_root: Optional[str] = None,
     out_dir: Optional[str] = None,
     reports_dir: Optional[str] = None,
-    sdcard: str = "/sdcard/Download",
+    sdcard: str = "",
     today_str: str = "",
 ) -> Dict[str, Any]:
     cases_root = cases_root or _default_cases_root()
@@ -662,8 +665,8 @@ def build_calendar(
         f.write(html_content)
     print(f"  [OK] Saved HTML Calendar to {report_html_path} ({os.path.getsize(report_html_path)} bytes)")
 
-    # 3. Copy to Android Storage (/sdcard/Download)
-    if os.path.isdir(sdcard):
+    # 3. Optional Mirror to Android Shared Storage (explicit --sdcard opt-in only)
+    if sdcard and os.path.isdir(sdcard):
         sd_ics = os.path.join(sdcard, "estate_deadlines.ics")
         sd_html = os.path.join(sdcard, "estate_calendar.html")
         with open(sd_ics, "w", encoding="utf-8") as f:
@@ -710,7 +713,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--cases-root", default=_default_cases_root(), help="Path to legal cases")
     parser.add_argument("--out-dir", default=os.path.join(_default_data_root(), "data"), help="Data output directory")
     parser.add_argument("--reports-dir", default=os.path.join(_default_data_root(), "reports"), help="Reports output directory")
-    parser.add_argument("--sdcard", default="/sdcard/Download", help="Android Download directory")
+    parser.add_argument("--sdcard", default="", help="Optional Android Download directory to mirror exports into (opt-in)")
     parser.add_argument("--today", default="", help="Override reference date (YYYY-MM-DD)")
     args = parser.parse_args(argv)
 

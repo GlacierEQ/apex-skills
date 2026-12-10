@@ -199,7 +199,7 @@ class ResearchSource:
         import re
         ids: List[str] = []
         patterns = [
-            r"E\d{6,}",          # CVB citations E1295883
+            r"E\d{6,}",          # CVB citation pattern (e.g. E0000001)
             r"OIG Case #\d+",     # OIG cases
             r"FOIA\.gov #\d+",    # FOIA tracking
             r"HPD Report #\S+",   # HPD reports
