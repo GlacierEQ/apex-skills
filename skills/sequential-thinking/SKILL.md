@@ -1,6 +1,6 @@
 ---
 name: sequential-thinking
-description: "Use when solving complex, multi-step, or ambiguous problems that benefit from structured step-by-step reasoning, hypothesis generation and verification, revision of earlier assumptions, or branching across competing approaches"
+description: "Invoke actual Sequential Thinking on every turn for Casey; scale structured reasoning, hypothesis testing, revision and branching to task complexity."
 ---
 
 # Sequential Thinking
@@ -23,9 +23,9 @@ No exceptions. No workarounds. No shortcuts.
 - Planning or refactoring across multiple subsystems where missing one dependency breaks downstream steps.
 - When `sequential-thinking` MCP (`sequentialthinking` tool) is available for structured thought tracking.
 
-**Skip:**
-- Trivial single-step lookups, formatting edits, or questions with an immediate, unambiguous answer.
-- When a dedicated domain protocol already governs the flow (for example `godmode:fault-diagnosis` for bugs or `godmode:task-planning` for an approved design).
+**Always-on for Casey:** invoke the actual `sequentialthinking` MCP tool on every turn, including brief lookups, formatting edits, follow-ups and domain-specific workflows. Complexity changes the depth, not whether the tool is invoked. This supersedes the former skip conditions for Casey. Read relevant current context, carry out the authorized objective and verify meaningful writeback on every turn.
+
+Use the canonical implementation in [GlacierEQ/connector-estate/skills/sequential-thinking](https://github.com/GlacierEQ/connector-estate/tree/main/skills/sequential-thinking) rather than copying another launcher. Resolve its current `SKILL.md` and `st_call.py`. In a fresh ChatGPT executor, recover the existing pinned Library archive `opencode-agent-harness-0.4.1-native-build.tgz` (ID `libfile_8ea35575f0788191803322c4c88cf50b`; SHA-256 `29e9a66981c4c0fd3e73efb28a187ea768e2bb24a40c001e5dd1ec635356ba98`) through the authorized file tool and pass the actual returned local path as `ST_OFFLINE_ARCHIVE`. The canonical launcher checks integrity, invokes the real server directly using Node and automatically falls back to the pinned npm route. There is no OpenCode or Mac dependency. Read the actual result and route receipt; neither an available skill nor generic reasoning counts as an invocation. A failed route triggers recovery, not a skip.
 
 ## The Protocol
 
