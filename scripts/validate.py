@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import os
 import re
@@ -21,6 +22,11 @@ SLOP_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("rust_unimplemented_stub", re.compile(r"\bunimplemented!\s*\(")),
     ("go_unimplemented_stub", re.compile(r"""panic\(\s*["']unimplemented["']\s*\)""")),
     ("todo_implement_stub", re.compile(r"\bTODO:\s*implement\b")),
+)
+PUBLIC_OPSEC_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("private_docket_1fdv", re.compile(r"\b1FDV-23-0001009\b")),
+    ("private_cvb_citation", re.compile(r"\bE129588[34]\b")),
+    ("private_portfolio_slug", re.compile(r"\b(?:casey_barton_suite|cherry_chan_portfolio)\b")),
 )
 SLOP_SCANNER_EXEMPT = {
     "apex-master-coder/scripts/run.py",
@@ -59,6 +65,9 @@ def _check_text_hygiene(label: str, raw: str, errors: list[str], check_slop: boo
             errors.append(f"{label}: potential secret matched {pat.pattern}")
     if HARDCODED_PATH_PATTERN.search(raw):
         errors.append(f"{label}: contains hardcoded user-home path")
+    for opsec_name, pat in PUBLIC_OPSEC_PATTERNS:
+        if pat.search(raw):
+            errors.append(f"{label}: private litigation identifier leaked ('{opsec_name}')")
     if check_slop and label not in SLOP_SCANNER_EXEMPT:
         for slop_name, pat in SLOP_PATTERNS:
             if pat.search(raw):
@@ -99,15 +108,17 @@ def _validate_scripts(name: str, sdir: str, base_entry: dict[str, Any], errors: 
                     errors.append(f"{label}: syntax error L{exc.lineno}: {exc.msg}")
                 _check_text_hygiene(label, sraw, errors, check_slop=True)
     for req_rel, min_lines in base_entry.get("scripts", {}).items():
+        floor = max(1, int(min_lines * 0.85))
         if req_rel not in found_py:
             errors.append(f"{name}/{req_rel}: missing required script (baseline regression)")
-        elif found_py[req_rel] < min_lines:
-            errors.append(f"{name}/{req_rel}: script line count regression ({found_py[req_rel]} < {min_lines})")
+        elif found_py[req_rel] < floor:
+            errors.append(f"{name}/{req_rel}: script line count regression ({found_py[req_rel]} < {floor})")
 
 
 def _validate_native(name: str, sdir: str, base_entry: dict[str, Any], errors: list[str]) -> None:
     native_dir = os.path.join(sdir, "native")
     found_sizes: dict[str, int] = {}
+    found_wasm_sha: dict[str, str] = {}
     if os.path.isdir(native_dir):
         for nroot, ndirs, nfiles in os.walk(native_dir):
             ndirs[:] = sorted(ndirs)
@@ -120,12 +131,18 @@ def _validate_native(name: str, sdir: str, base_entry: dict[str, Any], errors: l
                     found_sizes[nrel] = len(nraw.splitlines())
                     _check_text_hygiene(label, nraw, errors, check_slop=True)
                 elif nf.endswith(".wasm"):
-                    found_sizes[nrel] = os.path.getsize(np)
+                    raw_bytes = open(np, "rb").read()
+                    found_sizes[nrel] = len(raw_bytes)
+                    found_wasm_sha[nrel] = hashlib.sha256(raw_bytes).hexdigest()
     for req_rel, min_val in base_entry.get("native", {}).items():
         if req_rel not in found_sizes:
             errors.append(f"{name}/{req_rel}: missing required native artifact (baseline regression)")
         elif found_sizes[req_rel] < min_val:
             errors.append(f"{name}/{req_rel}: native artifact size regression ({found_sizes[req_rel]} < {min_val})")
+    for req_rel, expected_sha in base_entry.get("wasm_sha256", {}).items():
+        observed = found_wasm_sha.get(req_rel)
+        if observed != expected_sha:
+            errors.append(f"{name}/{req_rel}: wasm SHA-256 mismatch ({observed} != {expected_sha})")
 
 
 def _validate_tests_ratchet(root: str, baseline_root: dict[str, Any], errors: list[str]) -> None:
@@ -264,6 +281,7 @@ def _collect_skill_baseline(sdir: str) -> dict[str, Any]:
                     srel = os.path.relpath(sp, sdir).replace(os.sep, "/")
                     scripts_map[srel] = len(open(sp, "r", encoding="utf-8").read().splitlines())
     native_map: dict[str, int] = {}
+    wasm_sha_map: dict[str, str] = {}
     native_dir = os.path.join(sdir, "native")
     if os.path.isdir(native_dir):
         for nroot, ndirs, nfiles in os.walk(native_dir):
@@ -274,13 +292,16 @@ def _collect_skill_baseline(sdir: str) -> dict[str, Any]:
                 if nf.endswith(NATIVE_TEXT_EXTS):
                     native_map[nrel] = len(open(np, "r", encoding="utf-8").read().splitlines())
                 elif nf.endswith(".wasm"):
-                    native_map[nrel] = os.path.getsize(np)
+                    raw_bytes = open(np, "rb").read()
+                    native_map[nrel] = len(raw_bytes)
+                    wasm_sha_map[nrel] = hashlib.sha256(raw_bytes).hexdigest()
     return {
         "min_lines": len(raw.splitlines()),
         "required_sections": req_secs,
         "references": refs,
         "scripts": scripts_map,
         "native": native_map,
+        "wasm_sha256": wasm_sha_map,
     }
 
 

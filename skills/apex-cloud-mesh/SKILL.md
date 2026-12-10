@@ -68,7 +68,7 @@ All CLI agents can invoke the following tools natively:
 When collecting cloud ESI (electronically stored information) for litigation, use `cloud_ingest_evidence` or `apex-cloud ingest`:
 
 ```bash
-apex-cloud ingest gdrive:ForensicAudit/compromised_account.log --case-id CASE-1FDV-23-0001009
+apex-cloud ingest gdrive:ForensicAudit/compromised_account.log --case-id CIVIL-2026-0001
 ```
 
 This automatically:

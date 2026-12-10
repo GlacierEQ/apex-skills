@@ -82,7 +82,8 @@
       ],
       "scripts": {
         "scripts/run.py": 237
-      }
+      },
+      "wasm_sha256": {}
     },
     "apex-cloud-mesh": {
       "min_lines": 90,
@@ -109,7 +110,8 @@
         "scripts/apex_cloud/retry.py": 72,
         "scripts/apex_cloud/transfer.py": 49,
         "scripts/apex_cloud_cli.py": 14
-      }
+      },
+      "wasm_sha256": {}
     },
     "apex-cloud-security": {
       "min_lines": 78,
@@ -156,7 +158,8 @@
       ],
       "scripts": {
         "scripts/run.py": 280
-      }
+      },
+      "wasm_sha256": {}
     },
     "apex-compute-web-growth": {
       "min_lines": 80,
@@ -221,6 +224,9 @@
       ],
       "scripts": {
         "scripts/run.py": 216
+      },
+      "wasm_sha256": {
+        "native/apex_kernel.wasm": "9ca25752573ef6b127ff0d01a453db0af7899deb7e9d5d75d1c905bf04138986"
       }
     },
     "apex-legal-forensics-suite": {
@@ -273,7 +279,8 @@
       ],
       "scripts": {
         "scripts/run.py": 157
-      }
+      },
+      "wasm_sha256": {}
     },
     "apex-master-coder": {
       "min_lines": 94,
@@ -289,7 +296,8 @@
       ],
       "scripts": {
         "scripts/run.py": 245
-      }
+      },
+      "wasm_sha256": {}
     },
     "apex-memory": {
       "min_lines": 81,
@@ -326,7 +334,8 @@
         "scripts/apex_memory/synapse/hebbian.py": 164,
         "scripts/apex_memory/synapse/network.py": 49,
         "scripts/apex_memory_cli.py": 14
-      }
+      },
+      "wasm_sha256": {}
     },
     "apex-orchestration-continuity": {
       "min_lines": 86,
@@ -415,7 +424,8 @@
       ],
       "scripts": {
         "scripts/run.py": 163
-      }
+      },
+      "wasm_sha256": {}
     },
     "apex-research-docs": {
       "min_lines": 76,
@@ -446,7 +456,8 @@
       ],
       "scripts": {
         "scripts/run.py": 148
-      }
+      },
+      "wasm_sha256": {}
     },
     "apex-runtime": {
       "min_lines": 87,
@@ -505,7 +516,8 @@
         "scripts/apex_runtime/systems/__init__.py": 15,
         "scripts/apex_runtime/systems/supervisor.py": 213,
         "scripts/apex_runtime_cli.py": 14
-      }
+      },
+      "wasm_sha256": {}
     },
     "dynamic-context": {
       "min_lines": 124,
@@ -519,7 +531,8 @@
         "## Guardrails",
         "## Connections"
       ],
-      "scripts": {}
+      "scripts": {},
+      "wasm_sha256": {}
     },
     "github-gem-seeker": {
       "min_lines": 131,
@@ -533,14 +546,16 @@
         "## Guardrails",
         "## Connections"
       ],
-      "scripts": {}
+      "scripts": {},
+      "wasm_sha256": {}
     },
     "godmode-unified": {
       "min_lines": 62,
       "native": {},
       "references": {},
       "required_sections": [],
-      "scripts": {}
+      "scripts": {},
+      "wasm_sha256": {}
     },
     "legal-forensics": {
       "min_lines": 69,
@@ -554,7 +569,7 @@
         "scripts/legal_sdk/__init__.py": 269,
         "scripts/legal_sdk/agent.py": 490,
         "scripts/legal_sdk/attribution.py": 139,
-        "scripts/legal_sdk/calendar.py": 728,
+        "scripts/legal_sdk/calendar.py": 731,
         "scripts/legal_sdk/claims/__init__.py": 27,
         "scripts/legal_sdk/claims/administrative_tort.py": 119,
         "scripts/legal_sdk/claims/base.py": 93,
@@ -607,21 +622,24 @@
         "scripts/legal_sdk/proactive.py": 129,
         "scripts/legal_sdk/sources.py": 340,
         "scripts/legal_sdk/types.py": 236
-      }
+      },
+      "wasm_sha256": {}
     },
     "linkedin-suite": {
       "min_lines": 44,
       "native": {},
       "references": {},
       "required_sections": [],
-      "scripts": {}
+      "scripts": {},
+      "wasm_sha256": {}
     },
     "notion-workspace": {
       "min_lines": 49,
       "native": {},
       "references": {},
       "required_sections": [],
-      "scripts": {}
+      "scripts": {},
+      "wasm_sha256": {}
     },
     "polyglot-rosetta": {
       "min_lines": 85,
@@ -637,7 +655,8 @@
       ],
       "scripts": {
         "scripts/run.py": 322
-      }
+      },
+      "wasm_sha256": {}
     },
     "sequential-thinking": {
       "min_lines": 120,
@@ -651,7 +670,8 @@
         "## Guardrails",
         "## Connections"
       ],
-      "scripts": {}
+      "scripts": {},
+      "wasm_sha256": {}
     }
   }
 }

@@ -215,7 +215,23 @@ def _probe_memory_mcp(primary_target: str) -> dict:
     return {"status": "PASS" if ok else "FAIL", "returncode": proc.returncode}
 
 
+def _probe_sdk_parity(repo_root: str) -> dict:
+    parity_script = os.path.join(repo_root, "scripts", "check_sdk_parity.py")
+    if not os.path.isfile(parity_script):
+        return {"status": "STANDALONE_TRANSFER"}
+    p = subprocess.run([sys.executable, parity_script], capture_output=True, text=True, timeout=15, check=False)
+    try:
+        data = json.loads(p.stdout)
+    except json.JSONDecodeError:
+        return {"status": "ERROR", "returncode": p.returncode}
+    present = [s for s in data.get("sdks", []) if s.get("status") != "UPSTREAM_NOT_PRESENT"]
+    if not present:
+        return {"status": "STANDALONE_TRANSFER"}
+    return {"status": "IN_SYNC" if data.get("all_in_sync") else "DRIFT", "checked": len(present)}
+
+
 def run_doctor(src_root: str, skill_names: list[str], targets: list[str], bin_dir: str) -> int:
+    repo_root = os.path.dirname(src_root)
     drift_errors = _check_all_targets(src_root, skill_names, targets)
     primary = targets[0]
     poly_script = os.path.join(primary, "polyglot-rosetta", "scripts", "run.py")
@@ -232,6 +248,7 @@ def run_doctor(src_root: str, skill_names: list[str], targets: list[str], bin_di
         wasm_status = "PASS" if pw.returncode == 0 else f"FAIL({pw.returncode})"
     shims = {name: (shutil.which(name) or (os.path.join(bin_dir, name) if os.path.isfile(os.path.join(bin_dir, name)) else "missing")) for name in SHIM_SPECS}
     mcp = _probe_memory_mcp(primary)
+    parity = _probe_sdk_parity(repo_root)
     healthy = (len(drift_errors) == 0 and mcp.get("status") == "PASS" and not wasm_status.startswith("FAIL"))
     report = {
         "epistemic_tier": "E0",
@@ -242,6 +259,7 @@ def run_doctor(src_root: str, skill_names: list[str], targets: list[str], bin_di
         "shims": shims,
         "wasm_runtime": wasm_status,
         "memory_mcp_stdio": mcp,
+        "sdk_parity": parity,
         "available_toolchains": sorted(k for k, v in toolchains.items() if v.get("available")),
     }
     print(json.dumps(report, indent=2))
