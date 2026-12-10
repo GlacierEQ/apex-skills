@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -167,7 +168,7 @@ class CloudMCPServer:
                     "type": "object",
                     "properties": {
                         "remote_file_path": {"type": "string", "description": "Cloud file path (e.g. 'gdrive:video.mp4')."},
-                        "case_id": {"type": "string", "description": "Case identifier (default: CASE-1FDV-23-0001009)."},
+                        "case_id": {"type": "string", "description": "Case identifier (default: $APEX_DEFAULT_CASE_ID or CASE-DEFAULT-0000000)."},
                         "expected_sha256": {"type": "string", "description": "Optional expected hash to detect spoliation."},
                     },
                     "required": ["remote_file_path"],
@@ -368,7 +369,7 @@ class CloudMCPServer:
             if ingester:
                 item = ingester.ingest_file(
                     target,
-                    case_id=args.get("case_id", "CASE-1FDV-23-0001009"),
+                    case_id=args.get("case_id") or os.environ.get("APEX_DEFAULT_CASE_ID", "CASE-DEFAULT-0000000"),
                     expected_sha256=args.get("expected_sha256"),
                 )
                 return json.dumps({
@@ -385,7 +386,7 @@ class CloudMCPServer:
             expected = args.get("expected_sha256")
             store = CloudEvidenceStore(p)
             res = store.ingest(
-                item_id=args.get("case_id", "CASE-1FDV-23-0001009"),
+                item_id=args.get("case_id") or os.environ.get("APEX_DEFAULT_CASE_ID", "CASE-DEFAULT-0000000"),
                 data=raw,
                 filename=Path(path).name,
                 title=Path(path).name,

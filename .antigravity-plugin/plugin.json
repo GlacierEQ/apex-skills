@@ -1,7 +1,7 @@
 {
   "name": "apex-skills",
   "displayName": "APEX Skills",
-  "version": "3.1.0",
+  "version": "4.0.0",
   "description": "Polyglot skill pack and 6 domain-routed playbooks for evidence-gated engineering, sequential thinking, dynamic context, and persistent memory",
   "keywords": [
     "skills",

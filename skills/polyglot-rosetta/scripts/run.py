@@ -107,7 +107,10 @@ def _run_zig() -> dict[str, Any]:
 
 def _run_ts_wasm(days: int) -> dict[str, Any]:
     node = shutil.which("node")
-    runner = _skills_root() / "apex-compute-web-growth" / "native" / "ts_wasm_runner.ts"
+    native_dir = _skills_root() / "apex-compute-web-growth" / "native"
+    runner = native_dir / "wasm_runner.mjs"
+    if not runner.is_file():
+        runner = native_dir / "ts_wasm_runner.ts"
     if not node or not runner.is_file():
         return {"floor": "typescript_wasm", "status": "BLOCKED_TOOLCHAIN_MISSING"}
     proc = subprocess.run([node, str(runner), str(days)], capture_output=True, text=True, timeout=30, check=False)

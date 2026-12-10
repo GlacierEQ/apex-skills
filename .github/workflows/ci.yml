@@ -7,14 +7,40 @@ on:
     branches: [main]
 
 jobs:
-  validate:
+  polyglot-native:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate skill baselines and structure
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate all 18 skills, native sources, and baselines
         run: python3 scripts/validate.py
-      - name: Run smoke and tamper-detection tests
+      - name: Run full clean-room polyglot, adversarial, and tamper tests
+        run: python3 -m unittest discover -s tests -p "test_*.py" -v
+      - name: Sync to temporary harness and run --doctor
+        env:
+          APEX_SKILLS_TARGETS: ${{ runner.temp }}/agent-skills
+          APEX_SKILLS_LOCK: ${{ runner.temp }}/skills.lock.json
+          APEX_SKILLS_BIN_DIR: ${{ runner.temp }}/bin
+        run: |
+          ./install.sh --install-shims
+          ./install.sh --check
+          ./install.sh --doctor
+
+  python-only-fallback:
+    runs-on: ubuntu-latest
+    container:
+      image: python:3.12-slim
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate skills in zero-compiler Python-only container
+        run: python3 scripts/validate.py
+      - name: Run clean-room fallback & adversarial tests with zero native compilers
         run: python3 -m unittest discover -s tests -p "test_*.py" -v

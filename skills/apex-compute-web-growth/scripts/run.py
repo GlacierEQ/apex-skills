@@ -51,9 +51,11 @@ def _try_native_accelerator(days: int) -> dict[str, Any] | None:
             if proc.returncode == 0:
                 return json.loads(proc.stdout)
     node = shutil.which("node")
-    ts_runner = here.parents[1] / "native" / "ts_wasm_runner.ts"
-    if node and ts_runner.is_file():
-        proc = subprocess.run([node, str(ts_runner), str(days)], capture_output=True, text=True, timeout=30, check=False)
+    wasm_runner = here.parents[1] / "native" / "wasm_runner.mjs"
+    if not wasm_runner.is_file():
+        wasm_runner = here.parents[1] / "native" / "ts_wasm_runner.ts"
+    if node and wasm_runner.is_file():
+        proc = subprocess.run([node, str(wasm_runner), str(days)], capture_output=True, text=True, timeout=30, check=False)
         if proc.returncode == 0:
             return json.loads(proc.stdout)
     return None

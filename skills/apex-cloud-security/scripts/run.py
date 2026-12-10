@@ -171,6 +171,53 @@ def _audit_dockerfile(fpath: Path) -> list[dict[str, Any]]:
     return issues
 
 
+POLYGLOT_HARDENING_RULES: dict[str, tuple[tuple[str, re.Pattern[str]], ...]] = {
+    ".c": (
+        ("c_unsafe_gets", re.compile(r"\bgets\s*\(")),
+        ("c_unsafe_strcpy", re.compile(r"\b(?:strcpy|strcat|sprintf)\s*\(")),
+    ),
+    ".cpp": (
+        ("cpp_unsafe_gets", re.compile(r"\bgets\s*\(")),
+        ("cpp_unsafe_strcpy", re.compile(r"\b(?:strcpy|strcat|sprintf)\s*\(")),
+    ),
+    ".rs": (
+        ("rust_unsafe_block", re.compile(r"\bunsafe\s*\{")),
+        ("rust_panic_unwrap", re.compile(r"\.unwrap\s*\(\s*\)")),
+    ),
+    ".go": (
+        ("go_shell_exec", re.compile(r"""exec\.Command\s*\(\s*["'](?:sh|bash)["']\s*,\s*["']-c["']""")),
+    ),
+    ".ts": (
+        ("js_dynamic_eval", re.compile(r"\b(?:eval|Function)\s*\(")),
+        ("js_unsafe_innerhtml", re.compile(r"\.innerHTML\s*=")),
+    ),
+    ".js": (
+        ("js_dynamic_eval", re.compile(r"\b(?:eval|Function)\s*\(")),
+        ("js_unsafe_innerhtml", re.compile(r"\.innerHTML\s*=")),
+    ),
+    ".mjs": (
+        ("js_dynamic_eval", re.compile(r"\b(?:eval|Function)\s*\(")),
+        ("js_unsafe_innerhtml", re.compile(r"\.innerHTML\s*=")),
+    ),
+}
+
+
+def _audit_polyglot_file(fpath: Path) -> list[dict[str, Any]]:
+    rules = POLYGLOT_HARDENING_RULES.get(fpath.suffix.lower())
+    if not rules:
+        return []
+    try:
+        raw = fpath.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return []
+    issues: list[dict[str, Any]] = []
+    for lineno, line in enumerate(raw.splitlines(), start=1):
+        for kind, pat in rules:
+            if pat.search(line):
+                issues.append({"file": str(fpath), "line": lineno, "kind": kind})
+    return issues
+
+
 def cmd_hardening_audit(args: argparse.Namespace) -> int:
     root = Path(args.path).resolve()
     files = _iter_files(root)
@@ -180,6 +227,8 @@ def cmd_hardening_audit(args: argparse.Namespace) -> int:
             issues.extend(_audit_python_security(fpath))
         elif fpath.name == "Dockerfile" or fpath.name.startswith("Dockerfile."):
             issues.extend(_audit_dockerfile(fpath))
+        elif fpath.suffix.lower() in POLYGLOT_HARDENING_RULES:
+            issues.extend(_audit_polyglot_file(fpath))
     report = {"target": str(root), "files_scanned": len(files), "issues_count": len(issues), "issues": issues}
     print(json.dumps(report, indent=2))
     return 1 if (args.strict and issues) else 0

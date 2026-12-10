@@ -130,7 +130,7 @@ def validate_repo(root: str) -> int:
             for nroot, ndirs, nfiles in os.walk(native_dir):
                 ndirs[:] = sorted(ndirs)
                 for nf in sorted(nfiles):
-                    if not nf.endswith((".c", ".h", ".rs", ".go", ".zig", ".ts", ".js", ".wat", ".lean", ".sql")):
+                    if not nf.endswith((".c", ".h", ".rs", ".go", ".zig", ".ts", ".js", ".mjs", ".wat", ".lean", ".sql")):
                         continue
                     np = os.path.join(nroot, nf)
                     nrel = os.path.relpath(np, sdir)

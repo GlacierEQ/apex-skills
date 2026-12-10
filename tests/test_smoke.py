@@ -197,6 +197,127 @@ class ApexSkillsSmokeTests(unittest.TestCase):
             p_post = subprocess.run([sys.executable, sync_py, "--check"], env=sync_env, capture_output=True, text=True)
             self.assertEqual(p_post.returncode, 0, p_post.stdout + p_post.stderr)
 
+    def test_adversarial_master_coder_gate_catches_all_defects(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_str:
+            bad = Path(tmp_str) / "bad_project"
+            bad.mkdir()
+            branches = "\n".join(f"    if x == {i}: return {i}" for i in range(18))
+            fake_aws = "AKIA" + "IOSFODNN7EXAMPLE"
+            fake_root = "/" + "root" + "/leaked_secret_path"
+            (bad / "a.py").write_text(
+                "import subprocess\nimport b\n"
+                f"KEY = '{fake_aws}'\n"
+                f"PATH = '{fake_root}'\n"
+                "def complex_bad(x):\n"
+                f"{branches}\n"
+                "    subprocess.run('echo hi', shell=True)\n"
+                "    return 0\n",
+                encoding="utf-8",
+            )
+            (bad / "b.py").write_text("import a\nVALUE = 1\n", encoding="utf-8")
+            (bad / "vuln.c").write_text("#include <string.h>\nvoid f(char *d, char *s) { strcpy(d, s); }\n", encoding="utf-8")
+            (bad / "vuln.rs").write_text("pub fn f(x: Option<i32>) -> i32 { unsafe { x.unwrap() } }\npub fn g() { unimplemented!() }\n", encoding="utf-8")
+            (bad / "vuln.js").write_text("function render(el, x) { el.innerHTML = x; }\n", encoding="utf-8")
+
+            gate_py = os.path.join(REPO_ROOT, "skills", "apex-master-coder", "scripts", "run.py")
+            proc = subprocess.run([sys.executable, gate_py, "gate", str(bad), "--strict"], capture_output=True, text=True, timeout=60, check=False)
+            self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+            report = json.loads(proc.stdout)
+            self.assertEqual(report["verdict"], "FAIL")
+            self.assertGreater(report["gates"]["ast_complexity_and_soundness"]["violations"], 0)
+            self.assertEqual(report["gates"]["tarjan_scc_cycles"]["cycles_count"], 1)
+            self.assertGreater(report["gates"]["secret_scan"]["findings_count"], 0)
+            self.assertGreaterEqual(report["gates"]["security_hardening"]["issues_count"], 4)
+            self.assertGreaterEqual(report["gates"]["stubs_and_hardcoded_paths"]["findings_count"], 2)
+
+    def test_sqlite_receipt_ledger_detects_tampering(self) -> None:
+        import sqlite3
+
+        with tempfile.TemporaryDirectory() as tmp_str:
+            db = Path(tmp_str) / "ledger.db"
+            cont_py = os.path.join(REPO_ROOT, "skills", "apex-orchestration-continuity", "scripts", "run.py")
+            for idx in (1, 2):
+                p = subprocess.run([sys.executable, cont_py, "ledger-append", "--db", str(db), "--event-type", "TEST", "--payload", f"step-{idx}"], capture_output=True, text=True, check=False)
+                self.assertEqual(p.returncode, 0, p.stderr)
+            p_ok = subprocess.run([sys.executable, cont_py, "ledger-verify", "--db", str(db)], capture_output=True, text=True, check=False)
+            self.assertEqual(p_ok.returncode, 0, p_ok.stdout)
+            self.assertTrue(json.loads(p_ok.stdout)["valid"])
+
+            conn = sqlite3.connect(str(db))
+            conn.execute("UPDATE receipts SET payload = 'tampered' WHERE id = 1")
+            conn.commit()
+            conn.close()
+
+            p_bad = subprocess.run([sys.executable, cont_py, "ledger-verify", "--db", str(db)], capture_output=True, text=True, check=False)
+            self.assertEqual(p_bad.returncode, 1)
+            res = json.loads(p_bad.stdout)
+            self.assertFalse(res["valid"])
+            self.assertIn(1, res["broken_ids"])
+
+    def test_zero_compiler_python_only_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            py_only_bin = tmp / "py_bin"
+            py_only_bin.mkdir()
+            (py_only_bin / "python3").symlink_to(sys.executable)
+            fresh_home = tmp / "home"
+            work = tmp / "work"
+            fresh_home.mkdir()
+            work.mkdir()
+            env = {"PATH": str(py_only_bin), "HOME": str(fresh_home), "PYTHONPATH": ""}
+            py = str(py_only_bin / "python3")
+            skills = Path(REPO_ROOT) / "skills"
+
+            rec = _run_json([py, str(skills / "apex-master-coder/scripts/run.py"), "recommend", "--workload", "compute"], env, work)
+            self.assertEqual(rec["selected_floor"], "python")
+            self.assertEqual(rec["mode"], "portable_fallback")
+
+            sec = _run_json([py, str(skills / "apex-cloud-security/scripts/run.py"), "secret-scan", str(skills / "apex-cloud-security/scripts/run.py"), "--strict"], env, work)
+            self.assertEqual(sec["engine"], "python_fallback")
+            self.assertEqual(sec["findings_count"], 0)
+
+            sci = _run_json([py, str(skills / "apex-compute-web-growth/scripts/run.py"), "science-bench", "--orbit-days", "30"], env, work)
+            self.assertEqual(sci["native_accelerator"]["engine"], "python_fallback")
+            self.assertTrue(sci["symplectic_conserved"])
+
+            sample = work / "doc.txt"
+            sample.write_text("FRE 902 fallback check\n", encoding="utf-8")
+            fre = _run_json([py, str(skills / "apex-legal-forensics-suite/scripts/run.py"), "fre902", str(sample), "--case", "FALLBACK"], env, work)
+            self.assertEqual(len(fre["exhibits"]), 1)
+
+            poly = _run_json([py, str(skills / "polyglot-rosetta/scripts/run.py"), "benchmark", "--orbit-days", "30"], env, work)
+            self.assertEqual(poly["verified_floors"], ["python"])
+            self.assertTrue(poly["parity"]["all_fft_match"])
+            self.assertTrue(poly["parity"]["all_symplectic_conserved"])
+
+    def test_install_shims_and_doctor_e2e(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            target = tmp / "skills_target"
+            bin_dir = tmp / "bin"
+            lock_file = tmp / "skills.lock.json"
+            env = os.environ.copy()
+            env["APEX_SKILLS_TARGETS"] = str(target)
+            env["APEX_SKILLS_LOCK"] = str(lock_file)
+            env["APEX_SKILLS_BIN_DIR"] = str(bin_dir)
+            sync_py = os.path.join(REPO_ROOT, "scripts", "sync.py")
+
+            p1 = subprocess.run([sys.executable, sync_py, "--install-shims"], env=env, capture_output=True, text=True, check=False)
+            self.assertEqual(p1.returncode, 0, p1.stdout + p1.stderr)
+            for cmd in ("apex-master-coder", "apex-polyglot", "apex-runtime", "apex-memory", "apex-memory-mcp", "apex-legal", "apex-cloud"):
+                self.assertTrue((bin_dir / cmd).is_file(), f"missing shim {cmd}")
+
+            p_shim = subprocess.run([str(bin_dir / "apex-master-coder"), "recommend", "--workload", "orchestration"], env=env, capture_output=True, text=True, check=False)
+            self.assertEqual(p_shim.returncode, 0, p_shim.stderr)
+            self.assertEqual(json.loads(p_shim.stdout)["selected_floor"], "python")
+
+            p_doc = subprocess.run([sys.executable, sync_py, "--doctor"], env=env, capture_output=True, text=True, check=False)
+            self.assertEqual(p_doc.returncode, 0, p_doc.stdout + p_doc.stderr)
+            doc = json.loads(p_doc.stdout)
+            self.assertTrue(doc["healthy"])
+            self.assertEqual(doc["drift_errors"], [])
+            self.assertEqual(doc["memory_mcp_stdio"]["status"], "PASS")
+
     def test_mcp_stdio_sequential_thinking(self) -> None:
         binary = shutil.which("mcp-server-sequential-thinking")
         if not binary:

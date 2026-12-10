@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import List, Optional
@@ -493,12 +494,13 @@ def cmd_redactions(args: argparse.Namespace) -> int:
 
 def cmd_calendar(args: argparse.Namespace) -> int:
     """Builds and exports the estate legal deadlines calendar."""
-    from legal_sdk.calendar import build_calendar
+    from legal_sdk.calendar import _default_cases_root, _default_data_root, build_calendar
+    data_root = _default_data_root()
     build_calendar(
-        cases_root=getattr(args, "cases_root", None),
-        out_dir=getattr(args, "out_dir", None),
-        reports_dir=getattr(args, "reports_dir", None),
-        today_str=getattr(args, "today", ""),
+        cases_root=getattr(args, "cases_root", None) or _default_cases_root(),
+        out_dir=getattr(args, "out_dir", None) or os.path.join(data_root, "data"),
+        reports_dir=getattr(args, "reports_dir", None) or os.path.join(data_root, "reports"),
+        today_str=getattr(args, "today", "") or "",
     )
     return 0
 
@@ -561,7 +563,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_cld.add_argument("remote_path", nargs="?", default="", help="Remote path (e.g. gdrive:folder or onedrive:file.pdf)")
     p_cld.add_argument("--recursive", action="store_true", help="List files recursively")
     p_cld.add_argument("--target-dir", default=None, help="Local target directory for ingested evidence")
-    p_cld.add_argument("--case-id", default="CASE-1FDV-23-0001009", help="Case identifier")
+    p_cld.add_argument("--case-id", default=os.environ.get("APEX_DEFAULT_CASE_ID", "CASE-DEFAULT-0000000"), help="Case identifier")
     p_cld.add_argument("--json", action="store_true", help="Output JSON formatted response")
     p_cld.set_defaults(func=cmd_cloud)
 
@@ -570,7 +572,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_jud.add_argument("judicial_action", choices=["recusal", "void-order", "immunity", "mandamus"], help="Judicial action")
     p_jud.add_argument("--judge", default="Challenged Judicial Officer", help="Target judge or judicial officer name")
     p_jud.add_argument("--grounds", nargs="*", default=[], help="Specific factual grounds or elements")
-    p_jud.add_argument("--case", default="1FDV-23-0001009", help="Case caption or number")
+    p_jud.add_argument("--case", default="CASE-REDACTED-0000000", help="Case caption or number")
     p_jud.add_argument("--affiant", default="Casey Barton", help="Affiant name for affidavit")
     p_jud.add_argument("--docket-no", default="Dkt-UNKNOWN", help="Contested docket number")
     p_jud.add_argument("--order-date", default="2026-01-01", help="Date of challenged order")
@@ -618,8 +620,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     # calendar
     p_cal = subparsers.add_parser("calendar", help="Build and export estate legal deadlines calendar (.ics and HTML)")
     p_cal.add_argument("--cases-root", default=None, help="Path to legal cases (default: $APEX_LEGAL_CASES_ROOT or ~/workspace/projects/monolith/legal/cases)")
-    p_cal.add_argument("--out-dir", default=None, help="Data output directory (default: $APEX_LEGAL_DATA_ROOT/data or ~/workspace/data)")
-    p_cal.add_argument("--reports-dir", default=None, help="Reports output directory (default: $APEX_LEGAL_DATA_ROOT/reports or ~/workspace/reports)")
+    p_cal.add_argument("--out-dir", default=None, help="Data output directory (default: $APEX_LEGAL_DATA_ROOT/data)")
+    p_cal.add_argument("--reports-dir", default=None, help="Reports output directory (default: $APEX_LEGAL_DATA_ROOT/reports)")
     p_cal.add_argument("--today", default="", help="Override reference date (YYYY-MM-DD)")
     p_cal.set_defaults(func=cmd_calendar)
 

@@ -37,8 +37,10 @@ Portable, zero-dependency, all-included executable skill pack and SHA-256 lockfi
 ```bash
 git clone git@github.com:GlacierEQ/apex-skills.git
 cd apex-skills
-./install.sh          # syncs all 18 skills and writes skills.lock.json
-./install.sh --check  # verifies 0 symlinks, 0 SHA-256 drift, read-only targets
+./install.sh --install-shims  # syncs all 18 skills + portable ~/.local/bin CLIs & apex-memory-mcp
+./install.sh --check          # verifies 0 symlinks, 0 SHA-256 drift, read-only targets
+./install.sh --doctor         # E0 post-transfer diagnostics (drift, shims, compilers, Wasm, MCP)
 python3 scripts/validate.py
+python3 scripts/check_sdk_parity.py
 python3 -m unittest discover -s tests -p 'test_*.py' -v
 ```

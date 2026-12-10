@@ -6,7 +6,7 @@ Extracts, normalizes, and verifies legal citations across:
 - Federal regulations (e.g., ``6 C.F.R. § 5.3``)
 - Federal & Hawaii court rules (``FRCP 60(d)(3)``, ``FRE 902(13)``, ``HFCR Rule 60``)
 - Case law reporters (``U.S.``, ``S. Ct.``, ``F.2d``, ``F.3d``, ``F.4th``, ``F. Supp. 2d/3d``, ``Haw.``, ``P.2d``, ``P.3d``)
-- Docket identifiers (``1FDV-23-0001009``, ``1:26-cv-00100``, ``2027-TSFO-00002``)
+- Docket identifiers (``CASE-REDACTED-0000000``, ``1:26-cv-00100``, ``2027-TSFO-00002``)
 
 When ``eyecite`` (``freelawproject/eyecite``) is installed, ``LegalCitationExtractor``
 also runs ``eyecite.get_citations(text)`` and merges any additional reporter/short-form
@@ -132,7 +132,7 @@ _PATTERNS: Tuple[Tuple[CitationCategory, re.Pattern[str]], ...] = (
     (
         CitationCategory.DOCKET_NUMBER,
         re.compile(
-            r"\b(?:\d{1,2}FDV-\d{2}-\d{4,8}|\d{1,2}:\d{2}-(?:cv|cr|mc)-\d{4,6}(?:-[A-Z]{2,6})?|\d{4}-TSFO-\d{4,6})\b"
+            r"\b(?:CASE-REDACTED-\d{4,8}|\d{1,2}FDV-\d{2}-\d{4,8}|\d{1,2}:\d{2}-(?:cv|cr|mc)-\d{4,6}(?:-[A-Z]{2,6})?|\d{4}-TSFO-\d{4,6})\b"
         ),
     ),
 )

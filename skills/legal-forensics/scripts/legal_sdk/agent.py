@@ -9,6 +9,7 @@ Provides native Google Antigravity custom tools exposing sovereign legal capabil
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -264,9 +265,10 @@ def legal_cloud_list_files(remote_path: str, recursive: bool = False) -> List[Di
 
 def legal_cloud_ingest_evidence(
     remote_file_path: str,
-    case_id: str = "CASE-1FDV-23-0001009",
+    case_id: Optional[str] = None,
     expected_sha256: Optional[str] = None,
 ) -> Dict[str, Any]:
+    case_id = case_id or os.environ.get("APEX_DEFAULT_CASE_ID", "CASE-DEFAULT-0000000")
     ingester = CloudEvidenceIngester()
     try:
         item = ingester.ingest_file(

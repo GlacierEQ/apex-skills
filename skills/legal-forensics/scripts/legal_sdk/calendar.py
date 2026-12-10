@@ -614,24 +614,16 @@ def generate_html_calendar(events: List[Dict[str, Any]], reference_date: date) -
     return html
 
 
+def _default_data_root() -> str:
+    """Writable default output root: APEX_LEGAL_DATA_ROOT or ~/.apex-legal."""
+    return os.environ.get("APEX_LEGAL_DATA_ROOT") or os.path.join(os.path.expanduser("~"), ".apex-legal")
+
+
 def _default_cases_root() -> str:
+    """Portable default cases root: APEX_LEGAL_CASES_ROOT or ~/workspace/projects/monolith/legal/cases."""
     return os.environ.get("APEX_LEGAL_CASES_ROOT") or os.path.join(
         os.path.expanduser("~"), "workspace", "projects", "monolith", "legal", "cases"
     )
-
-
-def _default_out_dir() -> str:
-    root = os.environ.get("APEX_LEGAL_DATA_ROOT")
-    if root:
-        return os.path.join(root, "data")
-    return os.path.join(os.path.expanduser("~"), "workspace", "data")
-
-
-def _default_reports_dir() -> str:
-    root = os.environ.get("APEX_LEGAL_DATA_ROOT")
-    if root:
-        return os.path.join(root, "reports")
-    return os.path.join(os.path.expanduser("~"), "workspace", "reports")
 
 
 def build_calendar(
@@ -642,8 +634,8 @@ def build_calendar(
     today_str: str = "",
 ) -> Dict[str, Any]:
     cases_root = cases_root or _default_cases_root()
-    out_dir = out_dir or _default_out_dir()
-    reports_dir = reports_dir or _default_reports_dir()
+    out_dir = out_dir or os.path.join(_default_data_root(), "data")
+    reports_dir = reports_dir or os.path.join(_default_data_root(), "reports")
     ref_date = date.fromisoformat(today_str) if today_str else date.today()
     print(f"Building APEX Legal Estate Calendar (Reference date: {ref_date})...")
 
@@ -716,8 +708,8 @@ def build_calendar(
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="APEX Legal Estate Calendar Builder")
     parser.add_argument("--cases-root", default=_default_cases_root(), help="Path to legal cases")
-    parser.add_argument("--out-dir", default=_default_out_dir(), help="Data output directory")
-    parser.add_argument("--reports-dir", default=_default_reports_dir(), help="Reports output directory")
+    parser.add_argument("--out-dir", default=os.path.join(_default_data_root(), "data"), help="Data output directory")
+    parser.add_argument("--reports-dir", default=os.path.join(_default_data_root(), "reports"), help="Reports output directory")
     parser.add_argument("--sdcard", default="/sdcard/Download", help="Android Download directory")
     parser.add_argument("--today", default="", help="Override reference date (YYYY-MM-DD)")
     args = parser.parse_args(argv)

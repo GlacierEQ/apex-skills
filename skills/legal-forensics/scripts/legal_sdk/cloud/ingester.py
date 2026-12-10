@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import List, Optional
@@ -52,9 +53,10 @@ class CloudEvidenceIngester:
     def ingest_file(
         self,
         remote_file_path: str,
-        case_id: str = "CASE-1FDV-23-0001009",
+        case_id: Optional[str] = None,
         expected_sha256: Optional[str] = None,
     ) -> IngestedEvidenceItem:
+        case_id = case_id or os.environ.get("APEX_DEFAULT_CASE_ID", "CASE-DEFAULT-0000000")
         parts = remote_file_path.split(":", 1)
         remote_name = parts[0]
         remote = self.cloud_mgr.get_remote(remote_name)
@@ -115,9 +117,10 @@ class CloudEvidenceIngester:
     def ingest_directory(
         self,
         remote_dir_path: str,
-        case_id: str = "CASE-1FDV-23-0001009",
+        case_id: Optional[str] = None,
         recursive: bool = False,
     ) -> CloudIngestionResult:
+        case_id = case_id or os.environ.get("APEX_DEFAULT_CASE_ID", "CASE-DEFAULT-0000000")
         files = self.cloud_mgr.list_files(remote_dir_path, recursive=recursive)
         result = CloudIngestionResult(total_requested=len(files), total_ingested=0, total_bytes=0)
 
