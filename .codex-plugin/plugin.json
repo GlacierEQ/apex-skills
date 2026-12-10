@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "apex-skills",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Polyglot skill pack and 6 domain-routed playbooks for evidence-gated engineering, sequential thinking, dynamic context, and persistent memory",
   "author": {
     "name": "GlacierEQ",

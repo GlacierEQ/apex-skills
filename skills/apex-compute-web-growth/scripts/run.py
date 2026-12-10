@@ -2,10 +2,13 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -29,6 +32,31 @@ def _attach_sibling_runtime() -> bool:
         return True
     except ImportError:
         return False
+
+
+def _try_native_accelerator(days: int) -> dict[str, Any] | None:
+    here = Path(__file__).resolve()
+    skills_root = here.parents[2]
+    cache_base = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
+    bin_dir = Path(cache_base) / "apex-skills" / "bin"
+    bin_dir.mkdir(parents=True, exist_ok=True)
+    rustc = shutil.which("rustc")
+    rust_src = skills_root / "apex-runtime" / "native" / "rust_physics_crypto.rs"
+    if rustc and rust_src.is_file():
+        out_bin = bin_dir / f"rust_physics_{hashlib.sha256(rust_src.read_bytes()).hexdigest()[:12]}"
+        if not (out_bin.is_file() and os.access(out_bin, os.X_OK)):
+            subprocess.run([rustc, "-O", str(rust_src), "-o", str(out_bin)], capture_output=True, text=True, timeout=120, check=False)
+        if out_bin.is_file() and os.access(out_bin, os.X_OK):
+            proc = subprocess.run([str(out_bin), "bench", str(days)], capture_output=True, text=True, timeout=30, check=False)
+            if proc.returncode == 0:
+                return json.loads(proc.stdout)
+    node = shutil.which("node")
+    ts_runner = here.parents[1] / "native" / "ts_wasm_runner.ts"
+    if node and ts_runner.is_file():
+        proc = subprocess.run([node, str(ts_runner), str(days)], capture_output=True, text=True, timeout=30, check=False)
+        if proc.returncode == 0:
+            return json.loads(proc.stdout)
+    return None
 
 
 def cmd_science_bench(args: argparse.Namespace) -> int:
@@ -68,8 +96,10 @@ def cmd_science_bench(args: argparse.Namespace) -> int:
         {"CO2": 1.0, "H2O": 2.0, "N2": 7.52},
         initial_temp_k=298.15,
     )
+    accel = _try_native_accelerator(int(args.orbit_days))
     result = {
         "epistemic_tier": "E0",
+        "native_accelerator": accel if accel is not None else {"engine": "python_fallback"},
         "fft_convolution": conv,
         "simplex_optimal": round(simplex.objective_value, 6),
         "dinic_max_flow": round(flow, 6),

@@ -125,6 +125,22 @@ def validate_repo(root: str) -> int:
                         if pat.search(sraw):
                             errors.append(f"{name}/{srel}: potential secret matched {pat.pattern}")
 
+        native_dir = os.path.join(sdir, "native")
+        if os.path.isdir(native_dir):
+            for nroot, ndirs, nfiles in os.walk(native_dir):
+                ndirs[:] = sorted(ndirs)
+                for nf in sorted(nfiles):
+                    if not nf.endswith((".c", ".h", ".rs", ".go", ".zig", ".ts", ".js", ".wat", ".lean", ".sql")):
+                        continue
+                    np = os.path.join(nroot, nf)
+                    nrel = os.path.relpath(np, sdir)
+                    nraw = open(np, "r", encoding="utf-8").read()
+                    if HARDCODED_PATH_PATTERN.search(nraw):
+                        errors.append(f"{name}/{nrel}: contains hardcoded /root/ or /home/<user>/ path")
+                    for pat in SECRET_PATTERNS:
+                        if pat.search(nraw):
+                            errors.append(f"{name}/{nrel}: potential secret matched {pat.pattern}")
+
     if errors:
         for e in errors:
             print(f"FAIL: {e}")

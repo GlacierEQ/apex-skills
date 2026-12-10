@@ -3,10 +3,13 @@ from __future__ import annotations
 
 import argparse
 import ast
+import hashlib
 import json
 import math
 import os
 import re
+import shutil
+import subprocess
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -59,15 +62,40 @@ def _scan_file_secrets(fpath: Path, entropy_threshold: float) -> list[dict[str, 
     return findings
 
 
+def _try_native_go_scan(root: Path) -> dict[str, Any] | None:
+    gobin = shutil.which("go")
+    src = Path(__file__).resolve().parents[1] / "native" / "go_scanner.go"
+    if not gobin or not src.is_file():
+        return None
+    cache_base = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
+    bin_dir = Path(cache_base) / "apex-skills" / "bin"
+    bin_dir.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256(src.read_bytes()).hexdigest()[:12]
+    out_bin = bin_dir / f"go_scanner_{digest}"
+    if not (out_bin.is_file() and os.access(out_bin, os.X_OK)):
+        built = subprocess.run([gobin, "build", "-o", str(out_bin), str(src)], capture_output=True, text=True, timeout=60, check=False)
+        if built.returncode != 0:
+            return None
+    proc = subprocess.run([str(out_bin), "scan", str(root)], capture_output=True, text=True, timeout=60, check=False)
+    if proc.returncode != 0:
+        return None
+    return json.loads(proc.stdout)
+
+
 def cmd_secret_scan(args: argparse.Namespace) -> int:
     root = Path(args.path).resolve()
+    if args.engine in {"auto", "go"} and abs(args.entropy - 4.2) < 1e-9:
+        native = _try_native_go_scan(root)
+        if native is not None:
+            print(json.dumps(native, indent=2))
+            return 1 if (args.strict and native["findings_count"] > 0) else 0
     files = _iter_files(root)
     findings: list[dict[str, Any]] = []
     for fpath in files:
         if fpath.stat().st_size > 2_000_000:
             continue
         findings.extend(_scan_file_secrets(fpath, args.entropy))
-    report = {"target": str(root), "files_scanned": len(files), "findings_count": len(findings), "findings": findings}
+    report = {"engine": "python_fallback", "target": str(root), "files_scanned": len(files), "findings_count": len(findings), "findings": findings}
     print(json.dumps(report, indent=2))
     return 1 if (args.strict and findings) else 0
 
@@ -175,9 +203,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="apex-security", description="Portable Shannon-entropy secret scanner, AST security auditor, and self-heal checker")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_sec = sub.add_parser("secret-scan", help="Scan files for regex and high-entropy credential leaks")
+    p_sec = sub.add_parser("secret-scan", help="Scan files for regex and high-entropy credential leaks (native Go worker pool with Python fallback)")
     p_sec.add_argument("path")
     p_sec.add_argument("--entropy", type=float, default=4.2)
+    p_sec.add_argument("--engine", choices=["auto", "go", "python"], default="auto")
     p_sec.add_argument("--strict", action="store_true")
     p_sec.set_defaults(func=cmd_secret_scan)
 

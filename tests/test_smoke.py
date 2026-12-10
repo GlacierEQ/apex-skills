@@ -12,15 +12,21 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def _cleanroom_env(fresh_home: Path) -> dict[str, str]:
-    return {
+    env = {
         "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
         "HOME": str(fresh_home),
         "PYTHONPATH": "",
     }
+    host_home = Path.home()
+    for var, sub in (("RUSTUP_HOME", ".rustup"), ("CARGO_HOME", ".cargo")):
+        val = os.environ.get(var) or (str(host_home / sub) if (host_home / sub).is_dir() else "")
+        if val:
+            env[var] = val
+    return env
 
 
 def _run_json(cmd: list[str], env: dict[str, str], cwd: Path) -> dict:
-    proc = subprocess.run(cmd, env=env, cwd=str(cwd), capture_output=True, text=True, timeout=20, check=False)
+    proc = subprocess.run(cmd, env=env, cwd=str(cwd), capture_output=True, text=True, timeout=90, check=False)
     if proc.returncode != 0:
         raise AssertionError(f"Command failed ({proc.returncode}): {cmd}\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}")
     return json.loads(proc.stdout)
@@ -35,7 +41,7 @@ class ApexSkillsSmokeTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertIn("16 skills validated, 0 errors", proc.stdout)
+        self.assertIn("17 skills validated, 0 errors", proc.stdout)
 
     def test_validate_blocks_truncation_and_hardcoded_paths(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -133,8 +139,26 @@ class ApexSkillsSmokeTests(unittest.TestCase):
 
             sec_res = _run_json([py, str(target / "apex-cloud-security/scripts/run.py"), "secret-scan", str(target / "apex-cloud-security/scripts/run.py"), "--strict"], env, work)
             self.assertEqual(sec_res["findings_count"], 0)
+            sec_py = _run_json([py, str(target / "apex-cloud-security/scripts/run.py"), "secret-scan", str(target / "apex-cloud-security/scripts/run.py"), "--engine", "python", "--strict"], env, work)
+            self.assertEqual(sec_py["engine"], "python_fallback")
             heal_res = _run_json([py, str(target / "apex-cloud-security/scripts/run.py"), "self-heal-check", str(target / "apex-runtime/scripts/apex_runtime")], env, work)
             self.assertTrue(heal_res["healthy"])
+
+            poly_det = _run_json([py, str(target / "polyglot-rosetta/scripts/run.py"), "detect"], env, work)
+            self.assertTrue(poly_det["toolchains"]["python"]["available"])
+            poly_bench = _run_json([py, str(target / "polyglot-rosetta/scripts/run.py"), "benchmark", "--orbit-days", "30"], env, work)
+            self.assertTrue(poly_bench["parity"]["all_fft_match"])
+            self.assertTrue(poly_bench["parity"]["all_symplectic_conserved"])
+            self.assertTrue(poly_bench["parity"]["all_sha256_match"])
+            if shutil.which("rustc"):
+                self.assertIn("rust", poly_bench["verified_floors"])
+                synth_rs = _run_json([py, str(target / "polyglot-rosetta/scripts/run.py"), "synthesize", "--algo", "bounded_add", "--lang", "rust", "--compile"], env, work)
+                self.assertTrue(synth_rs["verification"]["compiled"])
+                self.assertEqual(synth_rs["verification"]["output"], "42")
+            if shutil.which("gcc") or shutil.which("clang"):
+                self.assertIn("c17", poly_bench["verified_floors"])
+            if shutil.which("node"):
+                self.assertIn("typescript_wasm", poly_bench["verified_floors"])
 
             sci = _run_json([py, str(target / "apex-compute-web-growth/scripts/run.py"), "science-bench", "--orbit-days", "30"], env, work)
             self.assertTrue(sci["symplectic_conserved"])

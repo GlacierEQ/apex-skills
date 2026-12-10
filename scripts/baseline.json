@@ -397,6 +397,18 @@
       "references": {},
       "required_sections": []
     },
+    "polyglot-rosetta": {
+      "min_lines": 85,
+      "references": {},
+      "required_sections": [
+        "## The Prime Directive",
+        "## When to Use",
+        "## The Protocol",
+        "## Cognitive Traps",
+        "## Guardrails",
+        "## Connections"
+      ]
+    },
     "sequential-thinking": {
       "min_lines": 120,
       "references": {},
