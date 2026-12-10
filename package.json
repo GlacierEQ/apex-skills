@@ -1,7 +1,7 @@
 {
   "name": "apex-skills",
-  "version": "1.0.0",
-  "description": "Polyglot skill pack and 6 domain-routed playbooks for AI coding agents",
+  "version": "2.0.0",
+  "description": "Portable zero-dependency executable skill pack (16 skills, 4 bundled Python engines, 6 executable domain routers)",
   "type": "module",
   "main": ".opencode/plugins/apex-skills.js",
   "exports": {

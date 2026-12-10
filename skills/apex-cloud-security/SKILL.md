@@ -40,6 +40,16 @@ No exceptions. No workarounds. No shortcuts.
 | `apex-cybersecurity-sentinel` | Autonomous enterprise cybersecurity defense, red-team penetration modeling, privilege escalation detection, and zero-... | Produce `CYBERSECURITY_SENTINEL_RECORD.md` upon mission comple... | [references/apex-cybersecurity-sentinel.md](references/apex-cybersecurity-sentinel.md) |
 | `apex-self-healing-forge` | Autonomous closed-loop code diagnosis, AST traceback localization, strong and smart surgical patching, and regression... | Produce `self-healing-forge-result.md` upon mission completion. | [references/apex-self-healing-forge.md](references/apex-self-healing-forge.md) |
 
+## Executable Toolkit (Portable, Zero-Install)
+
+Run directly from this skill directory with zero external packages:
+
+```bash
+python3 scripts/run.py secret-scan <target_path> --strict
+python3 scripts/run.py hardening-audit <target_path> --strict
+python3 scripts/run.py self-heal-check <target_path>
+```
+
 ## Cognitive Traps
 
 | Rationalisation | Truth |

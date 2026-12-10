@@ -76,3 +76,15 @@ This automatically:
 2. Generates dual SHA-256 and SHA-512 cryptographic hashes under FRE 902(13)/(14).
 3. Appends a tamper-evident entry into `ChainOfCustodyLedger`.
 4. Tests against any known prior hash to detect spoliation under FRCP 37(e).
+
+## Portable Self-Contained Execution (Zero-Install)
+
+The complete pure-Python `apex_cloud` engine is bundled directly inside `scripts/apex_cloud/`. On any transferred machine without a global `apex-cloud` install, run:
+
+```bash
+python3 scripts/apex_cloud_cli.py status
+python3 scripts/apex_cloud_cli.py list gdrive:
+python3 scripts/apex_cloud_cli.py mcp
+```
+
+When `rclone` remotes are configured on the host, all inter-cloud operations execute live; on a fresh host without remotes configured, `status` reports cleanly without crashing.

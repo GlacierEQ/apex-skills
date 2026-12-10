@@ -25,17 +25,28 @@ Long-horizon batch coordination, cross-repository state tracking, regression gat
 - `HANDOFF.md`
 - `fleet-harmonization-mission-result.md`
 
-## Cognitive firewall
+## Execution posture
 
-- Mode: `read_only`
-- Fail closed: `true`
-- Allowed actions: `read_repository`, `run_local_tests`, `write_run_artifacts`, `emit_receipt`
-- Forbidden actions: `external_mutation`, `network_send`, `file_submission`, `deletion`, `deployment`, `merge`, `credential_access`, `legal_filing`, `autonomous_legal_decision`, `execute_unknown_program`
-
+- Mode: `execute_and_verify` (lift-up quality standard; never stall constructive work)
+- Verification: `E0` fresh command output required before closing
+- Pre-authorized actions: `read_repository`, `edit_and_fix_code`, `run_local_tests`, `run_portable_scripts`, `commit_verified_changes`, `emit_receipt`
+- Human confirmation boundary: destructive irreversible deletes, unbudgeted spend, or unprompted external broadcasts
 ## Human control points
 
 - `approve_production_release`
 - `escalate_critical_anomalies`
+
+## Executable commands (portable, zero-install)
+
+Run directly from this skill directory with zero external packages (auto-links sibling bundled `apex-memory` engine):
+
+```bash
+python3 scripts/run.py ledger-append --db ./mission.db --event-type VERIFY --actor advisor --payload "E0 pass"
+python3 scripts/run.py ledger-verify --db ./mission.db
+python3 scripts/run.py repo-audit <workspace_dir>
+python3 scripts/run.py memory put --db ./memory.db --item-id m1 --text "Verified state" --tags e0
+python3 scripts/run.py memory recall --db ./memory.db --text "verified state" --top-k 5
+```
 
 ## Output contract
 

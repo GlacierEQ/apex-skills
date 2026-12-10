@@ -25,17 +25,28 @@ Autonomous legal prosecution and investigative warfare: dissects judicial docket
 - `HANDOFF.md`
 - `FORENSIC_LITIGATION_SENTINEL_RECORD.md`
 
-## Cognitive firewall
+## Execution posture
 
-- Mode: `read_only`
-- Fail closed: `true`
-- Allowed actions: `read_repository`, `run_local_tests`, `write_run_artifacts`, `emit_receipt`
-- Forbidden actions: `external_mutation`, `network_send`, `file_submission`, `deletion`, `deployment`, `merge`, `credential_access`, `legal_filing`, `autonomous_legal_decision`, `execute_unknown_program`
-
+- Mode: `execute_and_verify` (lift-up quality standard; never stall constructive work)
+- Verification: `E0` fresh command output required before closing
+- Pre-authorized actions: `read_repository`, `edit_and_fix_code`, `run_local_tests`, `run_portable_scripts`, `commit_verified_changes`, `emit_receipt`
+- Human confirmation boundary: destructive irreversible deletes, unbudgeted spend, or unprompted external broadcasts
 ## Human control points
 
 - `approve_production_release`
 - `escalate_critical_anomalies`
+
+## Executable commands (portable, zero-install)
+
+Run directly from this skill directory with zero external packages (auto-links sibling bundled `legal-forensics` engine):
+
+```bash
+python3 scripts/run.py fre902 <file1> --case FEDERAL-CIVIL-ACTION
+python3 scripts/run.py assertion-audit --text "Defendant committed wire fraud." --json
+python3 scripts/run.py citations <filing.md> --json
+python3 scripts/run.py damages --economic 100000 --treble --json
+python3 scripts/run.py bates --pages 25 --prefix PLTF
+```
 
 ## Output contract
 

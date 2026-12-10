@@ -54,3 +54,16 @@ from legal_sdk import (
 - `apex-legal damages --economic <amount> --treble --interest`: Compute damages & exposure.
 - `apex-legal pleading --case <id> --title <title>`: Generate 28-line numbered pleading layout.
 - `apex-legal info`: View system capability report.
+
+## Portable Self-Contained Execution (Zero-Install)
+
+The full zero-dependency `legal_sdk` engine is bundled directly inside `scripts/legal_sdk/`. On any transferred host without a global `apex-legal` install, execute directly via Python 3:
+
+```bash
+python3 scripts/apex_legal_cli.py info
+python3 scripts/apex_legal_cli.py fre902 evidence.pdf --case FEDERAL-CIVIL-ACTION --json
+python3 scripts/apex_legal_cli.py assertion-audit --text "Defendant committed wire fraud." --json
+python3 scripts/apex_legal_cli.py citations filing.md --json
+python3 scripts/apex_legal_cli.py damages --economic 100000 --treble --json
+python3 scripts/apex_legal_cli.py bates --pages 25 --prefix PLTF
+```

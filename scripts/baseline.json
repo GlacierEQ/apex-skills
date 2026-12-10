@@ -1,59 +1,59 @@
 {
   "skills": {
     "apex-architecture-foundry": {
-      "min_lines": 72,
+      "min_lines": 82,
       "references": {
         "apex-agent-architect-core.md": {
-          "min_lines": 50,
+          "min_lines": 59,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-architectural-evolution-engine.md": {
-          "min_lines": 50,
+          "min_lines": 59,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-autonomous-agent-foundry.md": {
-          "min_lines": 50,
+          "min_lines": 59,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-autonomous-software-engineering.md": {
-          "min_lines": 50,
+          "min_lines": 59,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-capability-foundry.md": {
-          "min_lines": 50,
+          "min_lines": 59,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-genius-mastery.md": {
-          "min_lines": 64,
+          "min_lines": 73,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-polyglot-rosetta.md": {
-          "min_lines": 50,
+          "min_lines": 59,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-strong-smart-execution-engine.md": {
-          "min_lines": 45,
+          "min_lines": 55,
           "required_sections": [
             "## Mission"
           ]
@@ -69,36 +69,36 @@
       ]
     },
     "apex-cloud-mesh": {
-      "min_lines": 78,
+      "min_lines": 90,
       "references": {},
       "required_sections": []
     },
     "apex-cloud-security": {
-      "min_lines": 68,
+      "min_lines": 78,
       "references": {
         "apex-backend-infrastructure-engine.md": {
-          "min_lines": 50,
+          "min_lines": 59,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-cybersecurity-sentinel.md": {
-          "min_lines": 50,
+          "min_lines": 59,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-secure-cloud-foundry.md": {
-          "min_lines": 50,
+          "min_lines": 59,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-self-healing-forge.md": {
-          "min_lines": 50,
+          "min_lines": 59,
           "required_sections": [
             "## Mission",
             "## Output contract"
@@ -115,45 +115,45 @@
       ]
     },
     "apex-compute-web-growth": {
-      "min_lines": 70,
+      "min_lines": 80,
       "references": {
         "apex-accelerated-compute-mesh.md": {
-          "min_lines": 50,
+          "min_lines": 59,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-aerospace-sim.md": {
-          "min_lines": 50,
+          "min_lines": 59,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-growth-intelligence.md": {
-          "min_lines": 50,
+          "min_lines": 59,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-interactive-engine.md": {
-          "min_lines": 50,
+          "min_lines": 59,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-vercel-web-foundry.md": {
-          "min_lines": 50,
+          "min_lines": 59,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-web-build-system.md": {
-          "min_lines": 50,
+          "min_lines": 59,
           "required_sections": [
             "## Mission",
             "## Output contract"
@@ -170,38 +170,38 @@
       ]
     },
     "apex-legal-forensics-suite": {
-      "min_lines": 69,
+      "min_lines": 81,
       "references": {
         "apex-casebuild-mesh.md": {
-          "min_lines": 83,
+          "min_lines": 92,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-forensic-litigation-sentinel.md": {
-          "min_lines": 50,
+          "min_lines": 61,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-legal-forensic-powerhouse.md": {
-          "min_lines": 54,
+          "min_lines": 65,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-legal-warfare.md": {
-          "min_lines": 50,
+          "min_lines": 61,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-voice-forensics.md": {
-          "min_lines": 50,
+          "min_lines": 61,
           "required_sections": [
             "## Mission",
             "## Output contract"
@@ -217,74 +217,86 @@
         "## Connections"
       ]
     },
+    "apex-memory": {
+      "min_lines": 81,
+      "references": {},
+      "required_sections": [
+        "## The Prime Directive",
+        "## When to Use",
+        "## The Protocol",
+        "## Cognitive Traps",
+        "## Guardrails",
+        "## Connections"
+      ]
+    },
     "apex-orchestration-continuity": {
-      "min_lines": 74,
+      "min_lines": 86,
       "references": {
         "apex-adaptive-operations.md": {
-          "min_lines": 64,
+          "min_lines": 75,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-always-on-core.md": {
-          "min_lines": 93,
+          "min_lines": 104,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-dev-fork-orchestrator.md": {
-          "min_lines": 50,
-          "required_sections": [
-            "## Mission",
-            "## Output contract"
-          ]
-        },
-        "apex-fleet-harmonizer.md": {
-          "min_lines": 50,
-          "required_sections": [
-            "## Mission",
-            "## Output contract"
-          ]
-        },
-        "apex-omniversal-memory.md": {
-          "min_lines": 50,
-          "required_sections": [
-            "## Mission",
-            "## Output contract"
-          ]
-        },
-        "apex-orchestrator-mesh.md": {
-          "min_lines": 89,
-          "required_sections": [
-            "## Mission",
-            "## Output contract"
-          ]
-        },
-        "apex-repository-continuity-steward.md": {
           "min_lines": 61,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
+        "apex-fleet-harmonizer.md": {
+          "min_lines": 61,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-omniversal-memory.md": {
+          "min_lines": 61,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-orchestrator-mesh.md": {
+          "min_lines": 100,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
+        "apex-repository-continuity-steward.md": {
+          "min_lines": 72,
+          "required_sections": [
+            "## Mission",
+            "## Output contract"
+          ]
+        },
         "apex-safe-change-orchestrator.md": {
-          "min_lines": 50,
+          "min_lines": 61,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-sovereign-runtime.md": {
-          "min_lines": 50,
+          "min_lines": 61,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "far-away-party.md": {
-          "min_lines": 77,
+          "min_lines": 88,
           "required_sections": [
             "## Mission",
             "## Output contract"
@@ -301,23 +313,35 @@
       ]
     },
     "apex-research-docs": {
-      "min_lines": 66,
+      "min_lines": 76,
       "references": {
         "apex-docgen-synthesis.md": {
-          "min_lines": 50,
+          "min_lines": 59,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         },
         "apex-max-research-engine.md": {
-          "min_lines": 65,
+          "min_lines": 74,
           "required_sections": [
             "## Mission",
             "## Output contract"
           ]
         }
       },
+      "required_sections": [
+        "## The Prime Directive",
+        "## When to Use",
+        "## The Protocol",
+        "## Cognitive Traps",
+        "## Guardrails",
+        "## Connections"
+      ]
+    },
+    "apex-runtime": {
+      "min_lines": 87,
+      "references": {},
       "required_sections": [
         "## The Prime Directive",
         "## When to Use",
@@ -357,7 +381,7 @@
       "required_sections": []
     },
     "legal-forensics": {
-      "min_lines": 56,
+      "min_lines": 69,
       "references": {},
       "required_sections": [
         "## When to Use"

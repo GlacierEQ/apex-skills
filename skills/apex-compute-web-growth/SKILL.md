@@ -42,6 +42,16 @@ No exceptions. No workarounds. No shortcuts.
 | `apex-interactive-engine` | Interactive 2D/3D media engineering, WebGL canvas rendering, procedural generative mathematics, and low-latency inter... | Produce `INTERACTIVE_ENGINE_RECORD.md` upon mission completion. | [references/apex-interactive-engine.md](references/apex-interactive-engine.md) |
 | `apex-growth-intelligence` | Data-driven growth engineering, automated conversion rate optimization (CRO), competitive positioning extraction, and... | Produce `GROWTH_INTELLIGENCE_RECORD.md` upon mission completion. | [references/apex-growth-intelligence.md](references/apex-growth-intelligence.md) |
 
+## Executable Toolkit (Portable, Zero-Install)
+
+Run directly from this skill directory with zero external packages (auto-links sibling bundled `apex-runtime` engine):
+
+```bash
+python3 scripts/run.py science-bench --orbit-days 30
+python3 scripts/run.py ab-stats --a-conv 120 --a-total 1000 --b-conv 158 --b-total 1000
+python3 scripts/run.py web-audit <web_dir>
+```
+
 ## Cognitive Traps
 
 | Rationalisation | Truth |

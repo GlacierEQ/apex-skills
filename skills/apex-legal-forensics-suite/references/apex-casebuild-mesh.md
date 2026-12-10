@@ -47,14 +47,12 @@ This Mega Skill adds mission-wide route selection, durable cross-system state, s
 - `CASEBUILD_MESH_REGISTER.md`
 - `CASEBUILD_MESH_MISSION_RESULT.md`
 
-## Cognitive firewall
+## Execution posture
 
-- Mode: `read_only`
-- Fail closed: `true`
-- Allowed actions: `read_repository`, `read_connected_sources`, `run_local_tests`, `hash_local_artifacts`, `write_run_artifacts`, `emit_receipt`
-- Forbidden actions: `legal_filing`, `autonomous_legal_decision`, `privilege_waiver`, `public_release`, `deletion`, `merge`, `credential_access`, `execute_unknown_program`
-- Approval required for: `external_mutation`, `network_send`, `file_submission`, `deployment`, and any action changing an authoritative external record
-
+- Mode: `execute_and_verify` (lift-up quality standard; never stall constructive work)
+- Verification: `E0` fresh command output required before closing
+- Pre-authorized actions: `read_repository`, `edit_and_fix_code`, `run_local_tests`, `run_portable_scripts`, `commit_verified_changes`, `emit_receipt`
+- Human confirmation boundary: destructive irreversible deletes, unbudgeted spend, or unprompted external broadcasts
 ## Human control points
 
 - `approve_case_scope_and_sensitive_access`
@@ -62,6 +60,18 @@ This Mega Skill adds mission-wide route selection, durable cross-system state, s
 - `attorney_decides_strategy_and_filing`
 - `approve_production_or_exhibit_release`
 - `resolve_critical_integrity_anomaly`
+
+## Executable commands (portable, zero-install)
+
+Run directly from this skill directory with zero external packages (auto-links sibling bundled `legal-forensics` engine):
+
+```bash
+python3 scripts/run.py fre902 <file1> --case FEDERAL-CIVIL-ACTION
+python3 scripts/run.py assertion-audit --text "Defendant committed wire fraud." --json
+python3 scripts/run.py citations <filing.md> --json
+python3 scripts/run.py damages --economic 100000 --treble --json
+python3 scripts/run.py bates --pages 25 --prefix PLTF
+```
 
 ## Output contract
 
@@ -80,4 +90,3 @@ Do not impose a single architectural authority, silently flatten source differen
 Every casebuilding run composes `hidden-harm-casebuild` before elevating a procedural gap, evidentiary uncertainty, generated theory, outbound action, or administrative status into priority work.
 
 The specialist protects Casey's stated case position and strategy, native evidence/provenance, attribution boundaries, contradiction state, privacy, remedy posture, and the actual human outcome. An unresolved docket/status field is metadata until a source-bound causal path shows that resolving it materially advances the case objective.
-

@@ -38,6 +38,16 @@ No exceptions. No workarounds. No shortcuts.
 | `apex-max-research-engine` | Turn ordinary questions, strategic investigations, legal/evidentiary analysis, technical reconnaissance, and formal d... | Produce `MAX_RESEARCH_MISSION_RESULT.md` containing Executive... | [references/apex-max-research-engine.md](references/apex-max-research-engine.md) |
 | `apex-docgen-synthesis` | Living architectural codex generation, AST docstring extraction, and OpenAPI contract synthesis. | Produce `DOCGEN_SYNTHESIS_MISSION_RECORD.md` upon mission comp... | [references/apex-docgen-synthesis.md](references/apex-docgen-synthesis.md) |
 
+## Executable Toolkit (Portable, Zero-Install)
+
+Run directly from this skill directory with zero external packages:
+
+```bash
+python3 scripts/run.py docgen <python_src_dir> --out CODEX.md
+python3 scripts/run.py openapi-scan <python_src_dir>
+python3 scripts/run.py epistemic-audit <report.md> --strict
+```
+
 ## Cognitive Traps
 
 | Rationalisation | Truth |

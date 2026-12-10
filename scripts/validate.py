@@ -1,3 +1,4 @@
+import ast
 import json
 import os
 import re
@@ -101,6 +102,28 @@ def validate_repo(root: str) -> int:
                         errors.append(f"{name}/references/{rf}: missing required section '{rsec}'")
                 if HARDCODED_PATH_PATTERN.search(rraw):
                     errors.append(f"{name}/references/{rf}: contains hardcoded path")
+                if re.search(r"Mode:\s*`?read_only`?", rraw):
+                    errors.append(f"{name}/references/{rf}: contains stale read_only handcuff")
+
+        scripts_dir = os.path.join(sdir, "scripts")
+        if os.path.isdir(scripts_dir):
+            for sroot, sdirs, sfiles in os.walk(scripts_dir):
+                sdirs[:] = sorted(d for d in sdirs if d != "__pycache__")
+                for sf in sorted(sfiles):
+                    if not sf.endswith(".py"):
+                        continue
+                    sp = os.path.join(sroot, sf)
+                    srel = os.path.relpath(sp, sdir)
+                    sraw = open(sp, "r", encoding="utf-8").read()
+                    try:
+                        ast.parse(sraw, filename=sp)
+                    except SyntaxError as exc:
+                        errors.append(f"{name}/{srel}: syntax error L{exc.lineno}: {exc.msg}")
+                    if HARDCODED_PATH_PATTERN.search(sraw):
+                        errors.append(f"{name}/{srel}: contains hardcoded /root/ or /home/<user>/ path")
+                    for pat in SECRET_PATTERNS:
+                        if pat.search(sraw):
+                            errors.append(f"{name}/{srel}: potential secret matched {pat.pattern}")
 
     if errors:
         for e in errors:

@@ -34,9 +34,9 @@ def default_lock_path() -> str:
 def tree_digest(path: str) -> str:
     h = hashlib.sha256()
     for root, dirs, files in os.walk(path):
-        dirs.sort()
+        dirs[:] = sorted(d for d in dirs if d != "__pycache__")
         for fname in sorted(files):
-            if fname == ".apex-managed":
+            if fname == ".apex-managed" or fname.endswith((".pyc", ".pyo")):
                 continue
             fpath = os.path.join(root, fname)
             rel = os.path.relpath(fpath, path).replace(os.sep, "/")
@@ -50,7 +50,10 @@ def tree_digest(path: str) -> str:
 
 def set_readonly(path: str) -> None:
     for root, dirs, files in os.walk(path, topdown=False):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
         for fname in files:
+            if fname.endswith((".pyc", ".pyo")):
+                continue
             fp = os.path.join(root, fname)
             mode = os.stat(fp).st_mode
             os.chmod(fp, mode & ~0o222)
@@ -75,8 +78,11 @@ def set_writable(path: str) -> None:
 
 
 def has_writable_files(path: str) -> bool:
-    for root, _, files in os.walk(path):
+    for root, dirs, files in os.walk(path):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
         for fname in files:
+            if fname.endswith((".pyc", ".pyo")):
+                continue
             fp = os.path.join(root, fname)
             if os.stat(fp).st_mode & 0o222:
                 return True
@@ -153,7 +159,7 @@ def main() -> int:
                 set_writable(dest_dir)
                 shutil.rmtree(dest_dir)
 
-            shutil.copytree(src_dir, dest_dir, symlinks=False)
+            shutil.copytree(src_dir, dest_dir, symlinks=False, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo"))
             set_readonly(dest_dir)
             synced += 1
 

@@ -48,19 +48,30 @@ All under `runs/<mission_id>/`:
 - `routing_decisions.jsonl` — every DECOMPOSE decision
 - `HANDOFF.md` — handoff to next session
 
-## Cognitive firewall
+## Execution posture
 
-- **Mode:** `read_only` by default; `mutating` only when the mission's blast-radius explicitly allows.
-- **Fail closed:** `true` for security (Packet 10) and memory (Packet 08).
-- **Allowed actions:** `read_repository`, `run_local_tests`, `write_run_artifacts`, `emit_receipt`, `dispatch_to_mesh_lane`.
-- **Forbidden actions:** `external_mutation`, `network_send` (unless in `blast_radius.external`), `file_submission`, `deletion` (without explicit checkpoint), `deployment` (without human approval), `merge` (without human approval), `credential_access`, `legal_filing`, `autonomous_legal_decision`, `execute_unknown_program`.
-
+- Mode: `execute_and_verify` (lift-up quality standard; never stall constructive work)
+- Verification: `E0` fresh command output required before closing
+- Pre-authorized actions: `read_repository`, `edit_and_fix_code`, `run_local_tests`, `run_portable_scripts`, `commit_verified_changes`, `emit_receipt`
+- Human confirmation boundary: destructive irreversible deletes, unbudgeted spend, or unprompted external broadcasts
 ## Human control points
 
 - `approve_production_release` — required before any deployment or merge
 - `escalate_critical_anomalies` — required on F-VER BLOCKER, F-DEL-02 chain_hash_drift, or security boundary violation
 - `raise_budget` — required to recover from F-INT-02
 - `resolve_conflict` — required to recover from F-FUSE-02
+
+## Executable commands (portable, zero-install)
+
+Run directly from this skill directory with zero external packages (auto-links sibling bundled `apex-memory` engine):
+
+```bash
+python3 scripts/run.py ledger-append --db ./mission.db --event-type VERIFY --actor advisor --payload "E0 pass"
+python3 scripts/run.py ledger-verify --db ./mission.db
+python3 scripts/run.py repo-audit <workspace_dir>
+python3 scripts/run.py memory put --db ./memory.db --item-id m1 --text "Verified state" --tags e0
+python3 scripts/run.py memory recall --db ./memory.db --text "verified state" --top-k 5
+```
 
 ## Output contract
 

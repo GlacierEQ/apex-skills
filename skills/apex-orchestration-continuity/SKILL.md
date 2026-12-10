@@ -46,6 +46,18 @@ No exceptions. No workarounds. No shortcuts.
 | `apex-sovereign-runtime` | Unified control plane for native desktop embodiment, stacked multi-connector pipelines, automated self-healing, and a... | Produce `sovereign-runtime-mission-result.md` upon mission com... | [references/apex-sovereign-runtime.md](references/apex-sovereign-runtime.md) |
 | `far-away-party` | Conditional selection of Compounding Combo Skills, durable state, phase gates, safe resumption, and evidence-backed i... | Produce `evidence-backed-mission-result.md` upon mission compl... | [references/far-away-party.md](references/far-away-party.md) |
 
+## Executable Toolkit (Portable, Zero-Install)
+
+Run directly from this skill directory with zero external packages (auto-links sibling bundled `apex-memory` engine):
+
+```bash
+python3 scripts/run.py ledger-append --db ./mission.db --event-type VERIFY --actor advisor --payload "E0 pass"
+python3 scripts/run.py ledger-verify --db ./mission.db
+python3 scripts/run.py repo-audit <workspace_dir>
+python3 scripts/run.py memory put --db ./memory.db --item-id m1 --text "Verified state" --tags e0
+python3 scripts/run.py memory recall --db ./memory.db --text "verified state" --top-k 5
+```
+
 ## Cognitive Traps
 
 | Rationalisation | Truth |

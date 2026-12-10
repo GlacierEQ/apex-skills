@@ -41,6 +41,18 @@ No exceptions. No workarounds. No shortcuts.
 | `apex-legal-warfare` | End-to-end litigation campaign orchestration, durable case evidence tracking, court filing deadlines, exhibit tetheri... | Produce `court-admissible-litigation-packet.md` upon mission c... | [references/apex-legal-warfare.md](references/apex-legal-warfare.md) |
 | `apex-voice-forensics` | Evidentiary audio processing for Apple Voice Memos and court recordings with ENF acoustic grid analysis, WhisperX pho... | Produce `court-certified-voice-forensic-result.md` upon missio... | [references/apex-voice-forensics.md](references/apex-voice-forensics.md) |
 
+## Executable Toolkit (Portable, Zero-Install)
+
+Run directly from this skill directory with zero external packages (auto-links sibling bundled `legal-forensics` engine):
+
+```bash
+python3 scripts/run.py fre902 <file1> --case FEDERAL-CIVIL-ACTION
+python3 scripts/run.py assertion-audit --text "Defendant committed wire fraud." --json
+python3 scripts/run.py citations <filing.md> --json
+python3 scripts/run.py damages --economic 100000 --treble --json
+python3 scripts/run.py bates --pages 25 --prefix PLTF
+```
+
 ## Cognitive Traps
 
 | Rationalisation | Truth |

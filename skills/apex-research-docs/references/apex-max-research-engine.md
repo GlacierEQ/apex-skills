@@ -42,12 +42,21 @@ Turn ordinary questions, strategic investigations, legal/evidentiary analysis, t
 
 `MISSION.md`, `intake.json`, `SOURCE_MAP.md`, `QUESTION_GRAPH.json`, `lane-receipts/<lane_id>.json`, `EVIDENCE.md`, `CONTRADICTIONS.md`, `SPIRAL_LOG.jsonl`, `DIAMOND_REVIEW.md`, `FUSION.md`, `MAX_RESEARCH_MISSION_RESULT.md`, `HANDOFF.md`.
 
-## Cognitive firewall
+## Execution posture
 
-- **Mode:** `read_only` by default.
-- **Allowed actions:** `read_repository`, `search_workspace`, `read_connected_sources`, `load_public_sources`, `run_local_tests`, `write_run_artifacts`, `emit_receipt`.
-- **Approval required for:** external mutation, network send, filing, publication, deletion, deployment, merge, credential access, legal decision, public accusation, or acting on unverified allegations.
-- **Proof floor:** L2 for local/internal research claims; L3+ for cross-system operational conclusions; L5+ for enterprise, legal, forensic, or public-facing assertions.
+- Mode: `execute_and_verify` (lift-up quality standard; never stall constructive work)
+- Verification: `E0` fresh command output required before closing
+- Pre-authorized actions: `read_repository`, `edit_and_fix_code`, `run_local_tests`, `run_portable_scripts`, `commit_verified_changes`, `emit_receipt`
+- Human confirmation boundary: destructive irreversible deletes, unbudgeted spend, or unprompted external broadcasts
+## Executable commands (portable, zero-install)
+
+Run directly from this skill directory with zero external packages:
+
+```bash
+python3 scripts/run.py docgen <python_src_dir> --out CODEX.md
+python3 scripts/run.py openapi-scan <python_src_dir>
+python3 scripts/run.py epistemic-audit <report.md> --strict
+```
 
 ## Output contract
 

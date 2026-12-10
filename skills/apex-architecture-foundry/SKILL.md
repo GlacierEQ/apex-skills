@@ -44,6 +44,16 @@ No exceptions. No workarounds. No shortcuts.
 | `apex-polyglot-rosetta` | Multi-language systems compilation, translation, zero-copy IPC integration, and formal truth verification across 51 T... | Produce `polyglot-systems-result.md` upon mission completion. | [references/apex-polyglot-rosetta.md](references/apex-polyglot-rosetta.md) |
 | `apex-strong-smart-execution-engine` | apex-strong-smart-execution-engine | `HANDOFF.md` | [references/apex-strong-smart-execution-engine.md](references/apex-strong-smart-execution-engine.md) |
 
+## Executable Toolkit (Portable, Zero-Install)
+
+Run directly from this skill directory with zero external packages:
+
+```bash
+python3 scripts/run.py ast-audit <target_path> --max-complexity 15 --strict
+python3 scripts/run.py dep-graph <python_src_dir> --fail-on-cycles
+python3 scripts/run.py polyglot-map <repo_dir>
+```
+
 ## Cognitive Traps
 
 | Rationalisation | Truth |
