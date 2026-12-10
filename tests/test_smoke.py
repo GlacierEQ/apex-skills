@@ -339,6 +339,24 @@ class ApexSkillsSmokeTests(unittest.TestCase):
             self.assertIn("rust_unimplemented_stub", proc.stdout)
             self.assertIn("test count regression", proc.stdout)
 
+    def test_detect_survives_slow_toolchain_probe(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            stub_dir = Path(tmp) / "bin"
+            stub_dir.mkdir()
+            slow_gcc = stub_dir / "gcc"
+            slow_gcc.write_text("#!/bin/sh\nsleep 5\n", encoding="utf-8")
+            slow_gcc.chmod(0o755)
+            env = _cleanroom_env(Path(tmp) / "home")
+            env["PATH"] = str(stub_dir) + os.pathsep + env["PATH"]
+            env["APEX_TOOLCHAIN_PROBE_TIMEOUT"] = "1"
+            run_py = Path(REPO_ROOT) / "skills" / "polyglot-rosetta" / "scripts" / "run.py"
+            proc = subprocess.run([sys.executable, str(run_py), "detect"], env=env, cwd=tmp, capture_output=True, text=True, timeout=60, check=False)
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            data = json.loads(proc.stdout)
+            self.assertFalse(data["toolchains"]["c"]["available"])
+            self.assertEqual(data["toolchains"]["c"].get("probe_error"), "TimeoutExpired")
+            self.assertIn("python", data["toolchains"])
+
     def test_mcp_stdio_sequential_thinking(self) -> None:
         binary = shutil.which("mcp-server-sequential-thinking")
         if not binary:

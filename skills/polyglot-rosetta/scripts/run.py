@@ -27,6 +27,13 @@ TOOLCHAINS: tuple[tuple[str, str, list[str]], ...] = (
 )
 
 
+def _probe_timeout() -> float:
+    try:
+        return max(0.1, float(os.environ.get("APEX_TOOLCHAIN_PROBE_TIMEOUT", "10")))
+    except ValueError:
+        return 10.0
+
+
 def _cache_dir() -> Path:
     base = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
     cdir = Path(base) / "apex-skills" / "bin"
@@ -175,7 +182,10 @@ def _check_lean4() -> dict[str, Any]:
     proof = _skills_root() / "apex-orchestration-continuity" / "native" / "receipt_invariants.lean"
     if not lean:
         return {"engine": "lean4", "status": "BLOCKED_TOOLCHAIN_MISSING", "proof_file": str(proof)}
-    proc = subprocess.run([lean, str(proof)], capture_output=True, text=True, timeout=60, check=False)
+    try:
+        proc = subprocess.run([lean, str(proof)], capture_output=True, text=True, timeout=60, check=False)
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        return {"engine": "lean4", "status": "BLOCKED_TOOLCHAIN_TIMEOUT", "proof_file": str(proof), "error": type(exc).__name__}
     return {"engine": "lean4", "status": "VERIFIED" if proc.returncode == 0 else "FAIL", "stderr": proc.stderr.strip()[:300]}
 
 
@@ -186,7 +196,11 @@ def cmd_detect(_args: argparse.Namespace) -> int:
         if not resolved:
             detected[label] = {"available": False, "binary": binary}
             continue
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=10, check=False)
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=_probe_timeout(), check=False)
+        except (subprocess.TimeoutExpired, OSError) as exc:
+            detected[label] = {"available": False, "binary": binary, "probe_error": type(exc).__name__}
+            continue
         ver = (proc.stdout or proc.stderr).strip().splitlines()[:1]
         detected[label] = {"available": True, "path": resolved, "version": ver[0] if ver else ""}
     print(json.dumps({"toolchains": detected}, indent=2))
