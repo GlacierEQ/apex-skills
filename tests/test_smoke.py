@@ -41,7 +41,7 @@ class ApexSkillsSmokeTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertIn("17 skills validated, 0 errors", proc.stdout)
+        self.assertIn("18 skills validated, 0 errors", proc.stdout)
 
     def test_validate_blocks_truncation_and_hardcoded_paths(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -159,6 +159,14 @@ class ApexSkillsSmokeTests(unittest.TestCase):
                 self.assertIn("c17", poly_bench["verified_floors"])
             if shutil.which("node"):
                 self.assertIn("typescript_wasm", poly_bench["verified_floors"])
+
+            mc_rec = _run_json([py, str(target / "apex-master-coder/scripts/run.py"), "recommend", "--workload", "compute"], env, work)
+            self.assertIn(mc_rec["mode"], {"native_primary", "portable_fallback"})
+            mc_gate = _run_json([py, str(target / "apex-master-coder/scripts/run.py"), "gate", str(target / "apex-master-coder"), "--strict"], env, work)
+            self.assertEqual(mc_gate["verdict"], "PASS")
+            mc_ship = _run_json([py, str(target / "apex-master-coder/scripts/run.py"), "ship-receipt", "--db", str(work / "ship.db"), "--target", str(target / "apex-master-coder"), "--summary", "cleanroom-v3.1"], env, work)
+            self.assertEqual(mc_ship["status"], "SEALED")
+            self.assertTrue(mc_ship["chain"]["valid"])
 
             sci = _run_json([py, str(target / "apex-compute-web-growth/scripts/run.py"), "science-bench", "--orbit-days", "30"], env, work)
             self.assertTrue(sci["symplectic_conserved"])

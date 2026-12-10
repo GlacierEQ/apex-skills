@@ -6,13 +6,14 @@ Portable, zero-dependency, all-included executable skill pack and SHA-256 lockfi
 
 - **All-Included Portable Polyglot Engines (Native + WebAssembly + Python Fallback):** Bundles zero-external-dep **C17 (`-O3`), Rust (`-O`), Zig (`-O ReleaseFast`), Go (goroutine worker pool), TypeScript + portable 1.4 KiB WebAssembly (`apex_kernel.wasm`), Lean 4 formal proofs**, AND pure-Python stdlib engines (`apex_runtime`, `apex_memory`, `apex_cloud`, `legal_sdk`). Native binaries compile on-demand into `$HOME/.cache/apex-skills/bin` keyed by source SHA-256 so read-only skill dirs stay drift-free while delivering up to **263× speedup over Python**, with automatic Wasm/Python fallback on minimal hosts.
 - **Polyglot Plugin Manifests:** `.antigravity-plugin/`, `.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`, `.opencode/`, and root `package.json`.
-- **Progressive Disclosure:** `11` core skills (including `polyglot-rosetta`, `apex-runtime`, `apex-memory`, `apex-cloud-mesh`, `legal-forensics`) + `6` executable Domain Routers consolidating `35` upgraded playbooks under `references/<playbook>.md`.
+- **Progressive Disclosure:** `12` core skills (including `apex-master-coder`, `polyglot-rosetta`, `apex-runtime`, `apex-memory`, `apex-cloud-mesh`, `legal-forensics`) + `6` executable Domain Routers consolidating `35` upgraded playbooks under `references/<playbook>.md`.
 - **SHA-256 Lockfile Sync (`scripts/sync.py`):** Copies real files (zero symlinks, ignores `__pycache__`), sets deployed targets read-only, and tracks tree digests in `$HOME/.config/apex-skills/skills.lock.json`.
 
-## Included Skills (`17`)
+## Included Skills (`18`)
 
 | Skill | Executable Engine / Role |
 |---|---|
+| `apex-master-coder` | Unified flagship fusing double-helix 12-stage pro-code mastercraft + Tower-of-Babel polyglot floor routing (`recommend`, `inspect`, unified 5-part `gate --strict`, `polyglot-prove`, SHA-256 `ship-receipt`) |
 | `polyglot-rosetta` | Tower of Babel multi-language detector, 7-floor native+Wasm benchmark (`C17`, `Rust`, `Zig`, `Go`, `TS+Wasm`, `Python`, `Lean 4`), and zero-stub compilable code synthesizer |
 | `apex-runtime` | Native **C17** (`c17_numerics.c`) & **Rust** (`rust_physics_crypto.rs`) kernels + bundled `apex_runtime` CLI (FFT, Simplex, Dinic, Hull, DPLL SAT, Forest-Ruth symplectic, RK45, FDTD wave, ionic redox, NASA-7, Gibbs equilibrium, bi-temporal SQLite, AST gate) |
 | `apex-memory` | Bundled `apex_memory` CLI + stdio MCP: SQLite WAL vector store, BM25+, weighted RRF, MMR, Hebbian synapse, KnowledgeGraph (shortest path, k-hop, PPR), SHA-256 shards |
@@ -36,7 +37,7 @@ Portable, zero-dependency, all-included executable skill pack and SHA-256 lockfi
 ```bash
 git clone git@github.com:GlacierEQ/apex-skills.git
 cd apex-skills
-./install.sh          # syncs all 17 skills and writes skills.lock.json
+./install.sh          # syncs all 18 skills and writes skills.lock.json
 ./install.sh --check  # verifies 0 symlinks, 0 SHA-256 drift, read-only targets
 python3 scripts/validate.py
 python3 -m unittest discover -s tests -p 'test_*.py' -v

@@ -217,6 +217,18 @@
         "## Connections"
       ]
     },
+    "apex-master-coder": {
+      "min_lines": 94,
+      "references": {},
+      "required_sections": [
+        "## The Prime Directive",
+        "## When to Use",
+        "## The Protocol",
+        "## Cognitive Traps",
+        "## Guardrails",
+        "## Connections"
+      ]
+    },
     "apex-memory": {
       "min_lines": 81,
       "references": {},
