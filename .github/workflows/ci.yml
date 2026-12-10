@@ -44,3 +44,47 @@ jobs:
         run: python3 scripts/validate.py
       - name: Run clean-room fallback & adversarial tests with zero native compilers
         run: python3 -m unittest discover -s tests -p "test_*.py" -v
+
+  skill-routing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify authored full-catalog ground truth
+        run: python3 scripts/routing_corpus.py
+      - uses: actions/checkout@v4
+        with:
+          repository: google/skill-reach
+          ref: c0838946370100fb3881c271ed79216eeb6e51c2
+          path: .skill-reach-upstream
+          persist-credentials: false
+      - name: Install pinned evaluation environment (CI only)
+        run: |
+          python3 -m pip install uv==0.10.0
+          uv sync --project .skill-reach-upstream --locked --no-default-groups
+      - name: Record lint, overlap, and offline keyword baseline
+        shell: bash
+        run: |
+          set -o pipefail
+          reports="$RUNNER_TEMP/apex-routing-report"
+          mkdir -p "$reports"
+          reach=(uv run --project "$GITHUB_WORKSPACE/.skill-reach-upstream" --offline --locked --no-default-groups reach)
+          status=0
+          "${reach[@]}" lint "$GITHUB_WORKSPACE/skills" 2>&1 | tee "$reports/lint.txt" || status=1
+          "${reach[@]}" overlap "$GITHUB_WORKSPACE/skills" 2>&1 | tee "$reports/overlap.txt" || status=1
+          "${reach[@]}" eval --skills "$GITHUB_WORKSPACE/skills" --queries "$GITHUB_WORKSPACE/tests/fixtures/skill-routing-queries.json" --catalog all --mode all --agent keyword --attempts 1 --retries 0 --workdir "$RUNNER_TEMP/apex-reach-work" --records "$reports/probes.jsonl" --format json 2>&1 | tee "$reports/eval.txt" || status=1
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apex-skill-routing
+          path: ${{ runner.temp }}/apex-routing-report/
+          if-no-files-found: warn
+          retention-days: 14
