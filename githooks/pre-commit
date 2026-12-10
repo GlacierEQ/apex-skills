@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+echo "[apex-skills pre-commit] Running strict baseline, AST, native, and anti-slop validator..."
+python3 "$REPO_ROOT/scripts/validate.py"
+echo "[apex-skills pre-commit] Running apex-master-coder self-gate on skills/..."
+python3 "$REPO_ROOT/skills/apex-master-coder/scripts/run.py" gate "$REPO_ROOT/skills/apex-master-coder" --strict >/dev/null
+echo "[apex-skills pre-commit] PASS"

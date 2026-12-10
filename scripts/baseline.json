@@ -1,7 +1,20 @@
 {
+  "min_smoke_tests": 10,
+  "required_tests": [
+    "test_validate_passes_on_repo",
+    "test_validate_blocks_truncation_and_hardcoded_paths",
+    "test_sync_readonly_and_drift_detection",
+    "test_cleanroom_portable_transfer_all_executables",
+    "test_adversarial_master_coder_gate_catches_all_defects",
+    "test_sqlite_receipt_ledger_detects_tampering",
+    "test_zero_compiler_python_only_fallback",
+    "test_install_shims_and_doctor_e2e",
+    "test_validate_blocks_dumbing_down_scripts_native_and_tests"
+  ],
   "skills": {
     "apex-architecture-foundry": {
       "min_lines": 82,
+      "native": {},
       "references": {
         "apex-agent-architect-core.md": {
           "min_lines": 59,
@@ -66,15 +79,43 @@
         "## Cognitive Traps",
         "## Guardrails",
         "## Connections"
-      ]
+      ],
+      "scripts": {
+        "scripts/run.py": 237
+      }
     },
     "apex-cloud-mesh": {
       "min_lines": 90,
+      "native": {},
       "references": {},
-      "required_sections": []
+      "required_sections": [],
+      "scripts": {
+        "scripts/apex_cloud/__init__.py": 50,
+        "scripts/apex_cloud/cli/__init__.py": 5,
+        "scripts/apex_cloud/cli/main.py": 134,
+        "scripts/apex_cloud/evidence/__init__.py": 9,
+        "scripts/apex_cloud/evidence/hasher.py": 42,
+        "scripts/apex_cloud/evidence/store.py": 85,
+        "scripts/apex_cloud/exceptions.py": 17,
+        "scripts/apex_cloud/mcp/server.py": 564,
+        "scripts/apex_cloud/mesh/__init__.py": 12,
+        "scripts/apex_cloud/mesh/federation.py": 140,
+        "scripts/apex_cloud/mesh/mirror.py": 72,
+        "scripts/apex_cloud/mesh/parity.py": 93,
+        "scripts/apex_cloud/providers/__init__.py": 19,
+        "scripts/apex_cloud/providers/base.py": 56,
+        "scripts/apex_cloud/providers/local.py": 111,
+        "scripts/apex_cloud/providers/rclone.py": 239,
+        "scripts/apex_cloud/retry.py": 72,
+        "scripts/apex_cloud/transfer.py": 49,
+        "scripts/apex_cloud_cli.py": 14
+      }
     },
     "apex-cloud-security": {
       "min_lines": 78,
+      "native": {
+        "native/go_scanner.go": 231
+      },
       "references": {
         "apex-backend-infrastructure-engine.md": {
           "min_lines": 59,
@@ -112,10 +153,20 @@
         "## Cognitive Traps",
         "## Guardrails",
         "## Connections"
-      ]
+      ],
+      "scripts": {
+        "scripts/run.py": 280
+      }
     },
     "apex-compute-web-growth": {
       "min_lines": 80,
+      "native": {
+        "native/apex_kernel.wasm": 1457,
+        "native/ts_wasm_runner.ts": 99,
+        "native/wasm_runner.mjs": 95,
+        "native/wasm_symplectic.zig": 60,
+        "native/zig_compute.zig": 150
+      },
       "references": {
         "apex-accelerated-compute-mesh.md": {
           "min_lines": 59,
@@ -167,10 +218,14 @@
         "## Cognitive Traps",
         "## Guardrails",
         "## Connections"
-      ]
+      ],
+      "scripts": {
+        "scripts/run.py": 216
+      }
     },
     "apex-legal-forensics-suite": {
       "min_lines": 81,
+      "native": {},
       "references": {
         "apex-casebuild-mesh.md": {
           "min_lines": 92,
@@ -215,10 +270,14 @@
         "## Cognitive Traps",
         "## Guardrails",
         "## Connections"
-      ]
+      ],
+      "scripts": {
+        "scripts/run.py": 157
+      }
     },
     "apex-master-coder": {
       "min_lines": 94,
+      "native": {},
       "references": {},
       "required_sections": [
         "## The Prime Directive",
@@ -227,10 +286,14 @@
         "## Cognitive Traps",
         "## Guardrails",
         "## Connections"
-      ]
+      ],
+      "scripts": {
+        "scripts/run.py": 245
+      }
     },
     "apex-memory": {
       "min_lines": 81,
+      "native": {},
       "references": {},
       "required_sections": [
         "## The Prime Directive",
@@ -239,10 +302,37 @@
         "## Cognitive Traps",
         "## Guardrails",
         "## Connections"
-      ]
+      ],
+      "scripts": {
+        "scripts/apex_memory/__init__.py": 47,
+        "scripts/apex_memory/cli/__init__.py": 5,
+        "scripts/apex_memory/cli/main.py": 418,
+        "scripts/apex_memory/exceptions.py": 21,
+        "scripts/apex_memory/federation/__init__.py": 5,
+        "scripts/apex_memory/federation/consolidator.py": 98,
+        "scripts/apex_memory/graph/__init__.py": 11,
+        "scripts/apex_memory/graph/knowledge_graph.py": 228,
+        "scripts/apex_memory/graph/traversal.py": 186,
+        "scripts/apex_memory/mcp/__init__.py": 5,
+        "scripts/apex_memory/mcp/server.py": 343,
+        "scripts/apex_memory/substrate/__init__.py": 24,
+        "scripts/apex_memory/substrate/ane_embeddings.py": 51,
+        "scripts/apex_memory/substrate/bm25.py": 108,
+        "scripts/apex_memory/substrate/clustering.py": 55,
+        "scripts/apex_memory/substrate/embeddings.py": 50,
+        "scripts/apex_memory/substrate/fusion.py": 101,
+        "scripts/apex_memory/substrate/vector_store.py": 226,
+        "scripts/apex_memory/synapse/__init__.py": 10,
+        "scripts/apex_memory/synapse/hebbian.py": 164,
+        "scripts/apex_memory/synapse/network.py": 49,
+        "scripts/apex_memory_cli.py": 14
+      }
     },
     "apex-orchestration-continuity": {
       "min_lines": 86,
+      "native": {
+        "native/receipt_invariants.lean": 21
+      },
       "references": {
         "apex-adaptive-operations.md": {
           "min_lines": 75,
@@ -322,10 +412,14 @@
         "## Cognitive Traps",
         "## Guardrails",
         "## Connections"
-      ]
+      ],
+      "scripts": {
+        "scripts/run.py": 163
+      }
     },
     "apex-research-docs": {
       "min_lines": 76,
+      "native": {},
       "references": {
         "apex-docgen-synthesis.md": {
           "min_lines": 59,
@@ -349,10 +443,17 @@
         "## Cognitive Traps",
         "## Guardrails",
         "## Connections"
-      ]
+      ],
+      "scripts": {
+        "scripts/run.py": 148
+      }
     },
     "apex-runtime": {
       "min_lines": 87,
+      "native": {
+        "native/c17_numerics.c": 193,
+        "native/rust_physics_crypto.rs": 200
+      },
       "references": {},
       "required_sections": [
         "## The Prime Directive",
@@ -361,10 +462,54 @@
         "## Cognitive Traps",
         "## Guardrails",
         "## Connections"
-      ]
+      ],
+      "scripts": {
+        "scripts/apex_runtime/__init__.py": 1,
+        "scripts/apex_runtime/algorithms/__init__.py": 37,
+        "scripts/apex_runtime/algorithms/fft.py": 82,
+        "scripts/apex_runtime/algorithms/flow.py": 103,
+        "scripts/apex_runtime/algorithms/geometry.py": 82,
+        "scripts/apex_runtime/algorithms/linalg.py": 190,
+        "scripts/apex_runtime/algorithms/roots.py": 112,
+        "scripts/apex_runtime/algorithms/sat.py": 135,
+        "scripts/apex_runtime/algorithms/simplex.py": 156,
+        "scripts/apex_runtime/chemistry/__init__.py": 58,
+        "scripts/apex_runtime/chemistry/elements.py": 150,
+        "scripts/apex_runtime/chemistry/equilibrium.py": 188,
+        "scripts/apex_runtime/chemistry/kinetics.py": 106,
+        "scripts/apex_runtime/chemistry/nasa7.py": 398,
+        "scripts/apex_runtime/chemistry/stiff_kinetics.py": 318,
+        "scripts/apex_runtime/chemistry/stoichiometry.py": 215,
+        "scripts/apex_runtime/chemistry/thermodynamics.py": 104,
+        "scripts/apex_runtime/cli.py": 313,
+        "scripts/apex_runtime/habits/__init__.py": 14,
+        "scripts/apex_runtime/habits/engine.py": 83,
+        "scripts/apex_runtime/habits/invariants.py": 115,
+        "scripts/apex_runtime/habits/ledger.py": 86,
+        "scripts/apex_runtime/memory/__init__.py": 15,
+        "scripts/apex_runtime/memory/bridge.py": 54,
+        "scripts/apex_runtime/memory/episodic.py": 62,
+        "scripts/apex_runtime/memory/semantic.py": 50,
+        "scripts/apex_runtime/memory/store.py": 288,
+        "scripts/apex_runtime/physics/__init__.py": 88,
+        "scripts/apex_runtime/physics/constants.py": 15,
+        "scripts/apex_runtime/physics/elements.py": 224,
+        "scripts/apex_runtime/physics/ode.py": 199,
+        "scripts/apex_runtime/physics/orbital.py": 124,
+        "scripts/apex_runtime/physics/rigid_body.py": 89,
+        "scripts/apex_runtime/physics/symplectic.py": 88,
+        "scripts/apex_runtime/physics/transfers.py": 347,
+        "scripts/apex_runtime/physics/wave.py": 87,
+        "scripts/apex_runtime/server/__init__.py": 5,
+        "scripts/apex_runtime/server/app.py": 449,
+        "scripts/apex_runtime/systems/__init__.py": 15,
+        "scripts/apex_runtime/systems/supervisor.py": 213,
+        "scripts/apex_runtime_cli.py": 14
+      }
     },
     "dynamic-context": {
       "min_lines": 124,
+      "native": {},
       "references": {},
       "required_sections": [
         "## The Prime Directive",
@@ -373,10 +518,12 @@
         "## Cognitive Traps",
         "## Guardrails",
         "## Connections"
-      ]
+      ],
+      "scripts": {}
     },
     "github-gem-seeker": {
       "min_lines": 131,
+      "native": {},
       "references": {},
       "required_sections": [
         "## The Prime Directive",
@@ -385,32 +532,100 @@
         "## Cognitive Traps",
         "## Guardrails",
         "## Connections"
-      ]
+      ],
+      "scripts": {}
     },
     "godmode-unified": {
       "min_lines": 62,
+      "native": {},
       "references": {},
-      "required_sections": []
+      "required_sections": [],
+      "scripts": {}
     },
     "legal-forensics": {
       "min_lines": 69,
+      "native": {},
       "references": {},
       "required_sections": [
         "## When to Use"
-      ]
+      ],
+      "scripts": {
+        "scripts/apex_legal_cli.py": 14,
+        "scripts/legal_sdk/__init__.py": 269,
+        "scripts/legal_sdk/agent.py": 490,
+        "scripts/legal_sdk/attribution.py": 139,
+        "scripts/legal_sdk/calendar.py": 728,
+        "scripts/legal_sdk/claims/__init__.py": 27,
+        "scripts/legal_sdk/claims/administrative_tort.py": 119,
+        "scripts/legal_sdk/claims/base.py": 93,
+        "scripts/legal_sdk/claims/cfaa.py": 95,
+        "scripts/legal_sdk/claims/civil_rights.py": 134,
+        "scripts/legal_sdk/claims/fraud_upon_court.py": 88,
+        "scripts/legal_sdk/claims/judicial.py": 458,
+        "scripts/legal_sdk/claims/rico.py": 122,
+        "scripts/legal_sdk/cli.py": 633,
+        "scripts/legal_sdk/cloud/__init__.py": 27,
+        "scripts/legal_sdk/cloud/ingester.py": 150,
+        "scripts/legal_sdk/cloud/manager.py": 445,
+        "scripts/legal_sdk/cloud/mesh.py": 206,
+        "scripts/legal_sdk/crosswalk/__init__.py": 17,
+        "scripts/legal_sdk/crosswalk/discovery.py": 90,
+        "scripts/legal_sdk/crosswalk/matrix.py": 143,
+        "scripts/legal_sdk/crosswalk/proposition_graph.py": 120,
+        "scripts/legal_sdk/crucible/__init__.py": 26,
+        "scripts/legal_sdk/crucible/perjury_pincer.py": 107,
+        "scripts/legal_sdk/crucible/rule11.py": 83,
+        "scripts/legal_sdk/crucible/sequence.py": 103,
+        "scripts/legal_sdk/damages/__init__.py": 9,
+        "scripts/legal_sdk/damages/calculator.py": 206,
+        "scripts/legal_sdk/damages/exposure.py": 81,
+        "scripts/legal_sdk/evidence/__init__.py": 11,
+        "scripts/legal_sdk/evidence/chain_of_custody.py": 85,
+        "scripts/legal_sdk/evidence/fre902.py": 216,
+        "scripts/legal_sdk/evidence/spoliation.py": 120,
+        "scripts/legal_sdk/exporters.py": 141,
+        "scripts/legal_sdk/fidelity/__init__.py": 30,
+        "scripts/legal_sdk/fidelity/assertion_doctrine.py": 129,
+        "scripts/legal_sdk/fidelity/invariants.py": 101,
+        "scripts/legal_sdk/fidelity/non_diminution.py": 118,
+        "scripts/legal_sdk/fidelity/pipeline.py": 148,
+        "scripts/legal_sdk/forensics/__init__.py": 37,
+        "scripts/legal_sdk/forensics/bates.py": 106,
+        "scripts/legal_sdk/forensics/citation_extractor.py": 348,
+        "scripts/legal_sdk/forensics/contradictions.py": 111,
+        "scripts/legal_sdk/forensics/court_record.py": 203,
+        "scripts/legal_sdk/forensics/impossibility.py": 114,
+        "scripts/legal_sdk/forensics/redaction_audit.py": 373,
+        "scripts/legal_sdk/forensics/timeline.py": 113,
+        "scripts/legal_sdk/intelligence.py": 793,
+        "scripts/legal_sdk/knowledge.py": 190,
+        "scripts/legal_sdk/mesh.py": 227,
+        "scripts/legal_sdk/pleadings/__init__.py": 10,
+        "scripts/legal_sdk/pleadings/assembler.py": 151,
+        "scripts/legal_sdk/pleadings/captions.py": 85,
+        "scripts/legal_sdk/pleadings/pleading_28_line.py": 98,
+        "scripts/legal_sdk/proactive.py": 129,
+        "scripts/legal_sdk/sources.py": 340,
+        "scripts/legal_sdk/types.py": 236
+      }
     },
     "linkedin-suite": {
       "min_lines": 44,
+      "native": {},
       "references": {},
-      "required_sections": []
+      "required_sections": [],
+      "scripts": {}
     },
     "notion-workspace": {
       "min_lines": 49,
+      "native": {},
       "references": {},
-      "required_sections": []
+      "required_sections": [],
+      "scripts": {}
     },
     "polyglot-rosetta": {
       "min_lines": 85,
+      "native": {},
       "references": {},
       "required_sections": [
         "## The Prime Directive",
@@ -419,10 +634,14 @@
         "## Cognitive Traps",
         "## Guardrails",
         "## Connections"
-      ]
+      ],
+      "scripts": {
+        "scripts/run.py": 322
+      }
     },
     "sequential-thinking": {
       "min_lines": 120,
+      "native": {},
       "references": {},
       "required_sections": [
         "## The Prime Directive",
@@ -431,7 +650,8 @@
         "## Cognitive Traps",
         "## Guardrails",
         "## Connections"
-      ]
+      ],
+      "scripts": {}
     }
   }
 }

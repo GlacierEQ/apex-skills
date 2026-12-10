@@ -318,6 +318,27 @@ class ApexSkillsSmokeTests(unittest.TestCase):
             self.assertEqual(doc["drift_errors"], [])
             self.assertEqual(doc["memory_mcp_stdio"]["status"], "PASS")
 
+    def test_validate_blocks_dumbing_down_scripts_native_and_tests(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            ignore = shutil.ignore_patterns("__pycache__", "*.pyc")
+            shutil.copytree(Path(REPO_ROOT) / "skills", repo / "skills", ignore=ignore)
+            shutil.copytree(Path(REPO_ROOT) / "scripts", repo / "scripts", ignore=ignore)
+            shutil.copytree(Path(REPO_ROOT) / "tests", repo / "tests", ignore=ignore)
+
+            (repo / "skills/apex-architecture-foundry/scripts/run.py").write_text("def stub():\n    return 'CASE-CASE-REDACTED'\n", encoding="utf-8")
+            (repo / "skills/apex-compute-web-growth/native/apex_kernel.wasm").unlink()
+            (repo / "skills/apex-runtime/native/rust_physics_crypto.rs").write_text("fn main() { unimplemented!() }\n", encoding="utf-8")
+            (repo / "tests/test_smoke.py").write_text("import unittest\nclass T(unittest.TestCase):\n    def test_only_one(self): pass\n", encoding="utf-8")
+
+            proc = subprocess.run([sys.executable, str(repo / "scripts/validate.py")], capture_output=True, text=True, check=False)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("script line count regression", proc.stdout)
+            self.assertIn("double_prefix_redaction", proc.stdout)
+            self.assertIn("missing required native artifact", proc.stdout)
+            self.assertIn("rust_unimplemented_stub", proc.stdout)
+            self.assertIn("test count regression", proc.stdout)
+
     def test_mcp_stdio_sequential_thinking(self) -> None:
         binary = shutil.which("mcp-server-sequential-thinking")
         if not binary:

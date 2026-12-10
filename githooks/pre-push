@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+echo "[apex-skills pre-push] Running full validator and E0 regression suite..."
+python3 "$REPO_ROOT/scripts/validate.py"
+python3 -m unittest discover -s "$REPO_ROOT/tests" -p 'test_*.py' -v
+echo "[apex-skills pre-push] PASS"
