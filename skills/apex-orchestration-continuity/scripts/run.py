@@ -55,16 +55,19 @@ def _compute_hash(parent: str, event_type: str, actor: str, payload: str, record
 
 def cmd_ledger_append(args: argparse.Namespace) -> int:
     conn = _connect_ledger(Path(args.db))
-    row = conn.execute("SELECT event_hash FROM receipts ORDER BY id DESC LIMIT 1").fetchone()
-    parent = row[0] if row else GENESIS_HASH
-    ts = datetime.now(timezone.utc).isoformat()
-    digest = _compute_hash(parent, args.event_type, args.actor, args.payload, ts)
-    conn.execute(
-        "INSERT INTO receipts (event_type, actor, payload, recorded_at, parent_hash, event_hash) VALUES (?, ?, ?, ?, ?, ?)",
-        (args.event_type, args.actor, args.payload, ts, parent, digest),
-    )
-    conn.commit()
-    conn.close()
+    try:
+        with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT event_hash FROM receipts ORDER BY id DESC LIMIT 1").fetchone()
+            parent = row[0] if row else GENESIS_HASH
+            ts = datetime.now(timezone.utc).isoformat()
+            digest = _compute_hash(parent, args.event_type, args.actor, args.payload, ts)
+            conn.execute(
+                "INSERT INTO receipts (event_type, actor, payload, recorded_at, parent_hash, event_hash) VALUES (?, ?, ?, ?, ?, ?)",
+                (args.event_type, args.actor, args.payload, ts, parent, digest),
+            )
+    finally:
+        conn.close()
     print(json.dumps({"status": "APPENDED", "parent_hash": parent, "event_hash": digest, "recorded_at": ts}, indent=2))
     return 0
 
