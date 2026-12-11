@@ -43,7 +43,7 @@ def _connect_ledger(db_path: Path) -> sqlite3.Connection:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise sqlite3.OperationalError("WAL negotiation timed out")
-            conn.execute(f"PRAGMA busy_timeout={max(1, min(250, int(remaining * 1000)))}")
+            conn.execute("PRAGMA busy_timeout=250")
             try:
                 mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
                 if mode.lower() != "wal":
