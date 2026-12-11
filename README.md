@@ -9,7 +9,7 @@ Portable, zero-dependency, all-included executable skill pack and SHA-256 lockfi
 - **Progressive Disclosure:** `12` core skills (including `apex-master-coder`, `polyglot-rosetta`, `apex-runtime`, `apex-memory`, `apex-cloud-mesh`, `legal-forensics`) + `6` executable Domain Routers consolidating `35` upgraded playbooks under `references/<playbook>.md`.
 - **SHA-256 Lockfile Sync (`scripts/sync.py`):** Copies real files (zero symlinks, ignores `__pycache__`), sets deployed targets read-only, and tracks tree digests in `$HOME/.config/apex-skills/skills.lock.json`.
 
-## Included Skills (`18`)
+## Included Skills (`19`)
 
 | Skill | Executable Engine / Role |
 |---|---|
@@ -23,7 +23,8 @@ Portable, zero-dependency, all-included executable skill pack and SHA-256 lockfi
 | `apex-cloud-security` | Router (`4` playbooks) + `scripts/run.py`: Shannon-entropy secret scanner, AST SQLi/shell/pickle/Dockerfile hardening audit, self-heal checker |
 | `apex-compute-web-growth` | Router (`6` playbooks) + `scripts/run.py`: real scientific benchmark suite (linked to `apex-runtime`), exact two-proportion Z-test + Wilson 95% CI, web bundle/a11y audit |
 | `apex-legal-forensics-suite` | Router (`5` playbooks) + `scripts/run.py`: standalone FRE 902 manifest + delegated `legal_sdk` assertion, citation, damages, Bates, docket audits |
-| `apex-orchestration-continuity` | Router (`10` playbooks) + `scripts/run.py`: SHA-256 SQLite WAL receipt ledger, multi-repo git continuity steward, hybrid memory bridge |
+| `apex-orchestration-continuity` | Router (`10` playbooks) + `scripts/run.py`: SHA-256 SQLite WAL receipt ledger, multi-repo git continuity steward, hybrid memory bridge; Continuity Context store wiring |
+| `juggernaut-jack` | Thin Continuity router → Context store harness docs + villaiage-workspace workflow; no transmit in executable |
 | `apex-research-docs` | Router (`2` playbooks) + `scripts/run.py`: AST architectural codex generator, OpenAPI 3.1 route scanner, E0–E4 epistemic report auditor |
 | `godmode-unified` | Evidence-gated engineering loop (`Define -> Plan -> Execute -> Review -> Ship -> Learn`) |
 | `github-gem-seeker` | Search GitHub for proven open-source tools before writing custom code |
@@ -37,7 +38,7 @@ Portable, zero-dependency, all-included executable skill pack and SHA-256 lockfi
 ```bash
 git clone git@github.com:GlacierEQ/apex-skills.git
 cd apex-skills
-./install.sh --install-shims  # syncs all 18 skills + portable ~/.local/bin CLIs & apex-memory-mcp
+./install.sh --install-shims  # syncs all 19 skills + portable ~/.local/bin CLIs & apex-memory-mcp
 ./install.sh --check          # verifies 0 symlinks, 0 SHA-256 drift, read-only targets
 ./install.sh --doctor         # E0 post-transfer diagnostics (drift, shims, compilers, Wasm, MCP)
 python3 scripts/validate.py

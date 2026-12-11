@@ -41,7 +41,7 @@ class ApexSkillsSmokeTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertIn("18 skills validated, 0 errors", proc.stdout)
+        self.assertIn("19 skills validated, 0 errors", proc.stdout)
 
     def test_validate_blocks_truncation_and_hardcoded_paths(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

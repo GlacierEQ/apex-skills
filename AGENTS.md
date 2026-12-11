@@ -1,6 +1,6 @@
 # APEX Skills — Non-Diminution & Anti-Tamper Charter
 
-This repository (`GlacierEQ/apex-skills`) is a production, zero-dependency polyglot skill pack (**18 skills**, native **C17 / Rust / Zig / Go / WebAssembly / TypeScript / Lean 4**, and pure-Python stdlib engines).
+This repository (`GlacierEQ/apex-skills`) is a production, zero-dependency polyglot skill pack (**19 skills**, native **C17 / Rust / Zig / Go / WebAssembly / TypeScript / Lean 4**, and pure-Python stdlib engines).
 
 ## Non-Negotiable Rules for All Agents & Contributors
 
