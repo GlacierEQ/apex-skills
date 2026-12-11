@@ -7,6 +7,7 @@ import json
 import sqlite3
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -33,7 +34,30 @@ def _attach_sibling_memory() -> bool:
 def _connect_ledger(db_path: Path) -> sqlite3.Connection:
     db_path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(db_path))
-    conn.execute("PRAGMA journal_mode=WAL")
+    # journal-mode negotiation can return SQLITE_BUSY immediately when
+    # independent processes open a fresh or legacy database concurrently.
+    # Retry only pre-write negotiation; never resubmit an uncertain append.
+    deadline = time.monotonic() + 10.0
+    try:
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise sqlite3.OperationalError("WAL negotiation timed out")
+            conn.execute(f"PRAGMA busy_timeout={max(1, min(250, int(remaining * 1000)))}")
+            try:
+                mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
+                if mode.lower() != "wal":
+                    mode = conn.execute("PRAGMA journal_mode=WAL").fetchone()[0]
+                if mode.lower() == "wal":
+                    break
+            except sqlite3.OperationalError as exc:
+                if getattr(exc, "sqlite_errorcode", 0) & 0xff not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                    raise
+            time.sleep(min(0.05, max(0.0, deadline - time.monotonic())))
+        conn.execute("PRAGMA busy_timeout=5000")
+    except BaseException:
+        conn.close()
+        raise
     conn.execute(
         "CREATE TABLE IF NOT EXISTS receipts ("
         "id INTEGER PRIMARY KEY AUTOINCREMENT, "
