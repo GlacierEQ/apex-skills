@@ -58,6 +58,65 @@ python3 scripts/run.py memory put --db ./memory.db --item-id m1 --text "Verified
 python3 scripts/run.py memory recall --db ./memory.db --text "verified state" --top-k 5
 ```
 
+## Continuity Project (Context store wiring)
+
+Use this section when the mission is **GlacierEQ Continuity** (coordinator or worker on the Project Context store), not generic multi-repo fleet work.
+
+### Store paths (read before acting)
+
+| Role | Path (store root) |
+|------|-------------------|
+| Boot order | `BOOT.md` |
+| Lane router | `docs/skills-router.md` |
+| Muse open loops (SoR) | `internal/muse-continuity-state.md` |
+| apex-skills ↔ Continuity map | `docs/apex-skills-integration.md` |
+| Jack harness runbook | `docs/juggernaut-jack-harness.md` |
+| Jack executable doctrine | `docs/juggernaut-jack-executable.md` |
+| Jack skill (full text) | `skills/juggernaut-jack/SKILL.md` |
+| ICH / money (drafts; send gated) | `docs/institutional-confrontation-harness.md` |
+| Handoff envelope | `schemas/handoff-envelope.yaml` |
+
+Store root is `/cursor/stores/self` when the Project symlink is active; cloud agents may use the assigned id path (for example `/cursor/stores/<bc-id>`). Never invent scope—read the coordinator kickoff.
+
+### Mandatory Continuity reads
+
+1. `BOOT.md` → preferences, project context, official skills resolution.
+2. `internal/muse-continuity-state.md` before changing Muse-related loops.
+3. `docs/skills-router.md` → mandatory `using-superpowers` + `verification-before-completion`, then **≤3** lane skills.
+4. Installed apex pack: this skill (`apex-orchestration-continuity`) plus lane row from the router table.
+
+Resolve installed skill paths:
+
+```bash
+export CONTINUITY_STORE=/cursor/stores/self
+node internal/scripts/resolve-skills.mjs --lane <lane> --query "<objective>"
+```
+
+See `docs/continuity-skills-official.md` in the store for resolver contract.
+
+### Juggernaut Jack harness (workspace + store)
+
+**Coordinator mandate:** run the harness control plane; do not substitute chat archaeology for `casebuilder.json` hardening.
+
+| Piece | Location |
+|-------|----------|
+| Harness CLI (store) | `python3 internal/scripts/juggernaut_jack_harness.py --store <STORE> [--wire] [--drafts]` |
+| Harness source (repo) | `GlacierEQ/villaiage-workspace` → `coordination/legal-kanban/workflow/juggernaut_jack_harness.py` |
+| Thin apex router | `skills/juggernaut-jack/SKILL.md` (this plugin; defers to store for full doctrine) |
+
+The harness **does not** transmit mail, file court documents, or invoke Muse send. Money-first ICH scaffolding may be **UNSENT** only; transmit and Muse gates live in Context ICH docs and require Casey's explicit send order. Separate **ICH money drafts** from **outbound transmit** always.
+
+### Playbook choice for Continuity lanes
+
+| Continuity lane (`skills-router.md`) | Prefer playbook |
+|--------------------------------------|-----------------|
+| Continuity ops / delegate / PR stewardship | `apex-repository-continuity-steward` or `apex-safe-change-orchestrator` |
+| Jack / CaseBuilder | Run harness (above); use `apex-orchestration-continuity` for branch/receipt discipline |
+| Legal / forensics CLI | Pair with `legal-forensics` skills; ICH remains in Context |
+| GodMode + gems | `godmode-unified` + store `docs/godmode-gems-architect-lane.md` |
+
+Record harness receipts and PR continuity in store `internal/`; user-visible summaries link store paths only.
+
 ## Cognitive Traps
 
 | Rationalisation | Truth |
@@ -84,3 +143,5 @@ python3 scripts/run.py memory recall --db ./memory.db --text "verified state" --
 - `godmode:completion-gate`: require fresh `E0` output before closing.
 - `dynamic-context`: keep context bounded via on-demand reference loading.
 - `sequential-thinking`: decompose complex multi-step decisions.
+- `juggernaut-jack`: Continuity CaseBuilder harness router (Context store is authoritative).
+- Context `docs/apex-skills-integration.md`: install paths and lane map for this plugin.

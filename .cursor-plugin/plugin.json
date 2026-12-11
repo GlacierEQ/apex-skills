@@ -1,7 +1,7 @@
 {
   "name": "apex-skills",
-  "version": "4.2.0",
-  "description": "Polyglot skill pack and 6 domain-routed playbooks for evidence-gated engineering, sequential thinking, dynamic context, and persistent memory",
+  "version": "4.2.1",
+  "description": "Polyglot skill pack and 6 domain-routed playbooks for evidence-gated engineering, sequential thinking, dynamic context, persistent memory, and Continuity Context wiring",
   "author": {
     "name": "GlacierEQ",
     "url": "https://github.com/GlacierEQ"

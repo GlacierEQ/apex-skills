@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Validate all 18 skills, native sources, and baselines
+      - name: Validate all 19 skills, native sources, and baselines
         run: python3 scripts/validate.py
       - name: Run full clean-room polyglot, adversarial, and tamper tests
         run: python3 -m unittest discover -s tests -p "test_*.py" -v
