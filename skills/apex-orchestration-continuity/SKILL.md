@@ -52,11 +52,14 @@ Run directly from this skill directory with zero external packages (auto-links s
 
 ```bash
 python3 scripts/run.py ledger-append --db ./mission.db --event-type VERIFY --actor advisor --payload "E0 pass"
+python3 scripts/run.py ledger-project --db ./mission.db --projection-key eval-v1:case-42 --event-type EVAL_TERMINAL --actor worker --payload "verified result"
 python3 scripts/run.py ledger-verify --db ./mission.db
 python3 scripts/run.py repo-audit <workspace_dir>
 python3 scripts/run.py memory put --db ./memory.db --item-id m1 --text "Verified state" --tags e0
 python3 scripts/run.py memory recall --db ./memory.db --text "verified state" --top-k 5
 ```
+
+For retryable terminal events, use a stable, workload-scoped projection key and identical event type, actor and payload. The first call appends a receipt and mapping atomically; subsequent calls replay the same hash. Conflicting reuse fails without appending. Existing unkeyed receipts are unchanged. Chain verification checks integrity, not completeness against a workload manifest.
 
 ## Cognitive Traps
 

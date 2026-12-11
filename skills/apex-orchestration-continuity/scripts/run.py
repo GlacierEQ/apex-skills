@@ -83,6 +83,53 @@ def cmd_ledger_append(args: argparse.Namespace) -> int:
     return 0
 
 
+
+def cmd_ledger_project(args: argparse.Namespace) -> int:
+    """Atomically append a uniquely keyed terminal projection, or replay its receipt."""
+    if not args.projection_key.strip():
+        raise ValueError("projection key must not be empty")
+    conn = _connect_ledger(Path(args.db))
+    try:
+        conn.execute("PRAGMA foreign_keys=ON")
+        with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            conn.execute(
+                "CREATE TABLE IF NOT EXISTS receipt_projections ("
+                "projection_key TEXT PRIMARY KEY NOT NULL, "
+                "receipt_id INTEGER NOT NULL UNIQUE REFERENCES receipts(id))"
+            )
+            previous = conn.execute(
+                "SELECT p.receipt_id, r.event_type, r.actor, r.payload, "
+                "r.recorded_at, r.parent_hash, r.event_hash "
+                "FROM receipt_projections p LEFT JOIN receipts r ON r.id=p.receipt_id "
+                "WHERE p.projection_key=?", (args.projection_key,)
+            ).fetchone()
+            if previous is not None:
+                _, event_type, actor, payload, ts, parent, digest = previous
+                if digest is None or digest != _compute_hash(parent, event_type, actor, payload, ts):
+                    raise ValueError("projected receipt missing or corrupt")
+                if (event_type, actor, payload) != (args.event_type, args.actor, args.payload):
+                    raise ValueError("projection key conflicts with existing receipt")
+                status = "REPLAYED"
+            else:
+                row = conn.execute("SELECT event_hash FROM receipts ORDER BY id DESC LIMIT 1").fetchone()
+                parent = row[0] if row else GENESIS_HASH
+                ts = datetime.now(timezone.utc).isoformat()
+                digest = _compute_hash(parent, args.event_type, args.actor, args.payload, ts)
+                inserted = conn.execute(
+                    "INSERT INTO receipts (event_type, actor, payload, recorded_at, parent_hash, event_hash) VALUES (?, ?, ?, ?, ?, ?)",
+                    (args.event_type, args.actor, args.payload, ts, parent, digest),
+                )
+                conn.execute("INSERT INTO receipt_projections (projection_key, receipt_id) VALUES (?, ?)",
+                             (args.projection_key, inserted.lastrowid))
+                status = "APPENDED"
+    finally:
+        conn.close()
+    print(json.dumps({"status": status, "projection_key": args.projection_key,
+                      "parent_hash": parent, "event_hash": digest, "recorded_at": ts}, indent=2))
+    return 0
+
+
 def cmd_ledger_verify(args: argparse.Namespace) -> int:
     conn = _connect_ledger(Path(args.db))
     rows = conn.execute("SELECT id, event_type, actor, payload, recorded_at, parent_hash, event_hash FROM receipts ORDER BY id ASC").fetchall()
@@ -147,6 +194,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_app.add_argument("--actor", default="agent")
     p_app.add_argument("--payload", required=True)
     p_app.set_defaults(func=cmd_ledger_append)
+
+    p_proj = sub.add_parser("ledger-project", help="Atomically append or replay a uniquely keyed receipt")
+    p_proj.add_argument("--db", required=True)
+    p_proj.add_argument("--projection-key", required=True)
+    p_proj.add_argument("--event-type", required=True)
+    p_proj.add_argument("--actor", default="agent")
+    p_proj.add_argument("--payload", required=True)
+    p_proj.set_defaults(func=cmd_ledger_project)
 
     p_ver = sub.add_parser("ledger-verify", help="Verify cryptographic SHA-256 chain integrity of receipt ledger")
     p_ver.add_argument("--db", required=True)
