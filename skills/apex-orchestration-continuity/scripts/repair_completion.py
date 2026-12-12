@@ -27,8 +27,13 @@ def _run(repo: Path, spec: dict[str, Any], timeout: float) -> dict[str, Any]:
 
 
 def _git(repo: Path, *args: str) -> subprocess.CompletedProcess[bytes]:
-    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True,
-                          timeout=15, check=False)
+    argv = ["git", "-C", str(repo), *args]
+    try:
+        return subprocess.run(argv, capture_output=True, timeout=15, check=False)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        # A missing or unavailable Git executable cannot prove integration,
+        # but it must not prevent independent regression and consumer probes.
+        return subprocess.CompletedProcess(argv, 1, b"", str(exc).encode("utf-8", errors="replace"))
 
 
 def _revision(repo: Path, ref: str) -> str | None:
@@ -44,7 +49,8 @@ def _checkout(repo: Path, target: str) -> dict[str, Any]:
     exact_root = root.returncode == 0 and Path(root.stdout.decode("utf-8").strip()).resolve() == repo
     clean = status.returncode == 0 and not status.stdout
     return {"head": head, "target": tip, "clean": clean, "exact_root": exact_root,
-            "pass": bool(head and tip and head == tip and clean and exact_root)}
+            "pass": bool(head and tip and head == tip and clean and exact_root),
+            "git_error": root.stderr.decode("utf-8", errors="replace").strip() if root.returncode else None}
 
 
 def _source_digest(repo: Path, commit: str | None, source: str) -> str | None:
@@ -152,10 +158,3 @@ def verify_and_record(args: argparse.Namespace, connect: Callable[..., sqlite3.C
     print(json.dumps(report, indent=2))
     return 0 if report["status"] == "LOCAL_VERIFIED" else 1
 
-
-def register(sub: argparse._SubParsersAction, handler: Callable[..., int]) -> None:
-    p = sub.add_parser("repair-verify", help="Verify integration, propagation and behavior; persist unfinished actions")
-    for name in ("repo", "repair", "target", "source", "consumer", "regression-json", "probe-json", "db"):
-        p.add_argument("--" + name, required=True)
-    p.add_argument("--timeout", type=float, default=60)
-    p.set_defaults(func=handler)

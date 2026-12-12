@@ -1,5 +1,7 @@
 import hashlib
 import json
+import os
+import shutil
 import sqlite3
 from pathlib import Path
 import subprocess
@@ -9,6 +11,7 @@ import unittest
 
 CLI = Path(__file__).resolve().parents[1] / 'skills/apex-orchestration-continuity/scripts/run.py'
 
+@unittest.skipUnless(shutil.which("git"), "real Git integration requires Git; no-Git behavior is tested separately")
 class RepairCompletion(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -134,5 +137,33 @@ class RepairCompletion(unittest.TestCase):
         self.consumer.write_text('print("unsafe")\n')
         rc,r=self.invoke(regression=self.command('trivial-regression','raise SystemExit(0)'),probe=self.command('trivial-probe','raise SystemExit(0)'))
         self.assertNotEqual(rc,0);self.assertIn('reconcile_repair_source',r['next_actions'])
+
+class RepairPortability(unittest.TestCase):
+    def test_missing_git_preserves_independent_probes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            repo = root / 'repo'; repo.mkdir()
+            db = root / 'ledger.db'
+            consumer = root / 'installed.py'; consumer.write_text('safe')
+            probe = root / 'probe.py'
+            probe.write_text('#!' + sys.executable + '\nraise SystemExit(0)\n')
+            probe.chmod(0o700)
+            spec = json.dumps({'path':str(probe),'sha256':hashlib.sha256(probe.read_bytes()).hexdigest(),'args':[]})
+            p = subprocess.run([sys.executable,str(CLI),'repair-verify','--repo',str(repo),'--repair','f'*40,'--target','refs/heads/main','--source','runtime.py','--consumer',str(consumer),'--regression-json',spec,'--probe-json',spec,'--db',str(db)],env={**os.environ,'PATH':str(repo)},capture_output=True,text=True,timeout=15)
+            self.assertEqual(p.returncode,1,p.stderr)
+            report=json.loads(p.stdout)
+            self.assertEqual(report['status'],'OPEN')
+            self.assertIn('recover_git_evidence',report['next_actions'])
+            self.assertEqual(report['checks']['regression']['exit_code'],0)
+            self.assertEqual(report['checks']['operational']['exit_code'],0)
+            self.assertIn('receipt',report)
+
+    def test_runpy_ledger_command_does_not_require_sibling_import(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db=Path(tmp)/'ledger.db'
+            script='import runpy,sys; sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name="__main__")'
+            p=subprocess.run([sys.executable,'-I','-c',script,str(CLI),'ledger-append','--db',str(db),'--event-type','PORTABILITY','--payload','verified'],capture_output=True,text=True,timeout=15)
+            self.assertEqual(p.returncode,0,p.stderr)
+            self.assertTrue(db.is_file())
 
 if __name__=='__main__': unittest.main()

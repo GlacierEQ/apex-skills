@@ -264,9 +264,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_mem.add_argument("--tags", nargs="*", default=[])
     p_mem.add_argument("--top-k", type=int, default=5)
     p_mem.set_defaults(func=cmd_memory_bridge)
-    from repair_completion import register
-
-    register(sub, cmd_repair_verify)
+    p = sub.add_parser("repair-verify", help="Verify integration, propagation and behavior; persist unfinished actions")
+    for name in ("repo", "repair", "target", "source", "consumer", "regression-json", "probe-json", "db"):
+        p.add_argument("--" + name, required=True)
+    p.add_argument("--timeout", type=float, default=60)
+    p.set_defaults(func=cmd_repair_verify)
     return parser
 
 
