@@ -7,6 +7,7 @@ import json
 import sqlite3
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -33,7 +34,30 @@ def _attach_sibling_memory() -> bool:
 def _connect_ledger(db_path: Path) -> sqlite3.Connection:
     db_path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(db_path))
-    conn.execute("PRAGMA journal_mode=WAL")
+    # journal-mode negotiation can return SQLITE_BUSY immediately when
+    # independent processes open a fresh or legacy database concurrently.
+    # Retry only pre-write negotiation; never resubmit an uncertain append.
+    deadline = time.monotonic() + 10.0
+    try:
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise sqlite3.OperationalError("WAL negotiation timed out")
+            conn.execute("PRAGMA busy_timeout=250")
+            try:
+                mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
+                if mode.lower() != "wal":
+                    mode = conn.execute("PRAGMA journal_mode=WAL").fetchone()[0]
+                if mode.lower() == "wal":
+                    break
+            except sqlite3.OperationalError as exc:
+                if getattr(exc, "sqlite_errorcode", 0) & 0xff not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                    raise
+            time.sleep(min(0.05, max(0.0, deadline - time.monotonic())))
+        conn.execute("PRAGMA busy_timeout=5000")
+    except BaseException:
+        conn.close()
+        raise
     conn.execute(
         "CREATE TABLE IF NOT EXISTS receipts ("
         "id INTEGER PRIMARY KEY AUTOINCREMENT, "
@@ -80,6 +104,53 @@ def cmd_ledger_append(args: argparse.Namespace) -> int:
     finally:
         conn.close()
     print(json.dumps({"status": "APPENDED", "parent_hash": parent, "event_hash": digest, "recorded_at": ts}, indent=2))
+    return 0
+
+
+
+def cmd_ledger_project(args: argparse.Namespace) -> int:
+    """Atomically append a uniquely keyed terminal projection, or replay its receipt."""
+    if not args.projection_key.strip():
+        raise ValueError("projection key must not be empty")
+    conn = _connect_ledger(Path(args.db))
+    try:
+        conn.execute("PRAGMA foreign_keys=ON")
+        with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            conn.execute(
+                "CREATE TABLE IF NOT EXISTS receipt_projections ("
+                "projection_key TEXT PRIMARY KEY NOT NULL, "
+                "receipt_id INTEGER NOT NULL UNIQUE REFERENCES receipts(id))"
+            )
+            previous = conn.execute(
+                "SELECT p.receipt_id, r.event_type, r.actor, r.payload, "
+                "r.recorded_at, r.parent_hash, r.event_hash "
+                "FROM receipt_projections p LEFT JOIN receipts r ON r.id=p.receipt_id "
+                "WHERE p.projection_key=?", (args.projection_key,)
+            ).fetchone()
+            if previous is not None:
+                _, event_type, actor, payload, ts, parent, digest = previous
+                if digest is None or digest != _compute_hash(parent, event_type, actor, payload, ts):
+                    raise ValueError("projected receipt missing or corrupt")
+                if (event_type, actor, payload) != (args.event_type, args.actor, args.payload):
+                    raise ValueError("projection key conflicts with existing receipt")
+                status = "REPLAYED"
+            else:
+                row = conn.execute("SELECT event_hash FROM receipts ORDER BY id DESC LIMIT 1").fetchone()
+                parent = row[0] if row else GENESIS_HASH
+                ts = datetime.now(timezone.utc).isoformat()
+                digest = _compute_hash(parent, args.event_type, args.actor, args.payload, ts)
+                inserted = conn.execute(
+                    "INSERT INTO receipts (event_type, actor, payload, recorded_at, parent_hash, event_hash) VALUES (?, ?, ?, ?, ?, ?)",
+                    (args.event_type, args.actor, args.payload, ts, parent, digest),
+                )
+                conn.execute("INSERT INTO receipt_projections (projection_key, receipt_id) VALUES (?, ?)",
+                             (args.projection_key, inserted.lastrowid))
+                status = "APPENDED"
+    finally:
+        conn.close()
+    print(json.dumps({"status": status, "projection_key": args.projection_key,
+                      "parent_hash": parent, "event_hash": digest, "recorded_at": ts}, indent=2))
     return 0
 
 
@@ -137,6 +208,21 @@ def cmd_memory_bridge(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_mission_run(args: argparse.Namespace) -> int:
+    from mission_run import run
+    try:
+        return run(args, _connect_ledger, _compute_hash)
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        print(json.dumps({"status": "MISSION_ERROR", "new_advancements": 0, "error": str(exc)}))
+        return 1
+
+
+def cmd_repair_verify(args: argparse.Namespace) -> int:
+    from repair_completion import verify_and_record
+
+    return verify_and_record(args, _connect_ledger, _compute_hash)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="apex-continuity", description="Portable SHA-256 receipt ledger, multi-repo continuity steward, and hybrid memory bridge")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -148,9 +234,23 @@ def build_parser() -> argparse.ArgumentParser:
     p_app.add_argument("--payload", required=True)
     p_app.set_defaults(func=cmd_ledger_append)
 
+    p_proj = sub.add_parser("ledger-project", help="Atomically append or replay a uniquely keyed receipt")
+    p_proj.add_argument("--db", required=True)
+    p_proj.add_argument("--projection-key", required=True)
+    p_proj.add_argument("--event-type", required=True)
+    p_proj.add_argument("--actor", default="agent")
+    p_proj.add_argument("--payload", required=True)
+    p_proj.set_defaults(func=cmd_ledger_project)
+
     p_ver = sub.add_parser("ledger-verify", help="Verify cryptographic SHA-256 chain integrity of receipt ledger")
     p_ver.add_argument("--db", required=True)
     p_ver.set_defaults(func=cmd_ledger_verify)
+
+    p_mission = sub.add_parser("mission-run", help="Execute a pinned local plan and verify new advancement independently")
+    p_mission.add_argument("--db", required=True)
+    p_mission.add_argument("--plan", required=True)
+    p_mission.add_argument("--plan-sha256", required=True)
+    p_mission.set_defaults(func=cmd_mission_run)
 
     p_rep = sub.add_parser("repo-audit", help="Audit git branch, HEAD SHA, and cleanliness across one or more repositories")
     p_rep.add_argument("path")
@@ -164,6 +264,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_mem.add_argument("--tags", nargs="*", default=[])
     p_mem.add_argument("--top-k", type=int, default=5)
     p_mem.set_defaults(func=cmd_memory_bridge)
+    p = sub.add_parser("repair-verify", help="Verify integration, propagation and behavior; persist unfinished actions")
+    for name in ("repo", "repair", "target", "source", "consumer", "regression-json", "probe-json", "db"):
+        p.add_argument("--" + name, required=True)
+    p.add_argument("--timeout", type=float, default=60)
+    p.set_defaults(func=cmd_repair_verify)
     return parser
 
 
