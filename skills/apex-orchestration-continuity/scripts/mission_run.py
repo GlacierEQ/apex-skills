@@ -11,10 +11,10 @@ import hashlib
 import json
 import os
 import re
+import selectors
 import signal
 import subprocess
 import sys
-import tempfile
 import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -43,7 +43,9 @@ def pinned(spec, cwd):
     path = Path(spec['path'])
     need(path.is_absolute() and path.resolve() == path and path.is_file(), 'noncanonical executable')
     need(not path.is_relative_to(cwd) and os.access(path, os.X_OK), 'executable must be outside worktree')
-    need(SHA.fullmatch(spec['sha256']) and digest(path) == spec['sha256'], 'executable fingerprint mismatch')
+    expected = spec.get('sha256')
+    need(isinstance(expected, str) and SHA.fullmatch(expected) and digest(path) == expected,
+         'executable fingerprint mismatch')
     args = spec.get('args', [])
     need(isinstance(args, list) and all(isinstance(a, str) and '\x00' not in a for a in args), 'invalid argv')
     return [str(path), *args]
@@ -56,32 +58,73 @@ def artifact_hash(step, cwd):
     return digest(path) if path.exists() else None
 
 
+def drain_streams(selector, hashes, deadline):
+    # Each read is bounded, and only the incremental digests are retained.
+    # Continue to drain stdout/stderr even after the liveness pipe closes.
+    while selector.get_map():
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return False
+        ready = selector.select(remaining)
+        if not ready:
+            return False
+        for key, _ in ready:
+            data = os.read(key.fd, 65536)
+            if not data:
+                selector.unregister(key.fd)
+            elif key.data is not None:
+                hashes[key.data].update(data)
+    return True
+
+
 def invoke(spec, cwd, timeout, lease_fds=None):
     argv = pinned(spec, cwd)
     start = time.monotonic()
-    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
-        child = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
-                                 env={'PATH': str(Path(sys.executable).parent)+':/usr/bin:/bin:/usr/local/bin',
-                                      'LANG':'C.UTF-8', 'LC_ALL':'C.UTF-8', 'PYTHONDONTWRITEBYTECODE':'1'},
-                                 start_new_session=True, pass_fds=lease_fds or ())
-        timed_out = False
+    deadline = start + timeout
+    hashes = {name: hashlib.sha256() for name in ('stdout', 'stderr')}
+    read_fd, write_fd = os.pipe()
+    try:
         try:
-            code = child.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            timed_out = True
+            child = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL,
+                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                     env={'PATH': str(Path(sys.executable).parent)+':/usr/bin:/bin:/usr/local/bin',
+                                          'LANG':'C.UTF-8', 'LC_ALL':'C.UTF-8', 'PYTHONDONTWRITEBYTECODE':'1'},
+                                     start_new_session=True, pass_fds=(*(lease_fds or ()), write_fd))
+        finally:
+            os.close(write_fd)
+        with child.stdout, child.stderr, selectors.DefaultSelector() as selector:
+            selector.register(read_fd, selectors.EVENT_READ, None)
+            selector.register(child.stdout, selectors.EVENT_READ, 'stdout')
+            selector.register(child.stderr, selectors.EVENT_READ, 'stderr')
+            timed_out = False
             try:
-                os.killpg(child.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            code = child.wait()
-        def output_hash(handle):
-            handle.seek(0)
-            h = hashlib.sha256()
-            for chunk in iter(lambda: handle.read(65536), b''):
-                h.update(chunk)
-            return h.hexdigest()
-        return {'exit':code, 'timed_out':timed_out, 'elapsed_seconds':round(time.monotonic()-start, 4),
-                'stdout_sha256':output_hash(out),'stderr_sha256':output_hash(err), 'executable_sha256':spec['sha256']}
+                if not drain_streams(selector, hashes, deadline):
+                    raise subprocess.TimeoutExpired(argv, timeout)
+                code = child.wait(timeout=max(0, deadline-time.monotonic()))
+            except subprocess.TimeoutExpired:
+                timed_out = True
+                try:
+                    os.killpg(child.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                # Preserve the existing group-liveness guarantee. No success
+                # receipt if a detached holder prevents complete observation.
+                closed = drain_streams(selector, hashes, time.monotonic()+2)
+                code = child.wait(timeout=2)
+                need(closed, 'process group liveness unresolved after cancellation')
+            except BaseException:
+                # An I/O failure must not leave an unreaped cooperating child.
+                try:
+                    os.killpg(child.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                child.wait(timeout=2)
+                raise
+    finally:
+        os.close(read_fd)
+    return {'exit':code, 'timed_out':timed_out, 'elapsed_seconds':round(time.monotonic()-start, 4),
+            'stdout_sha256':hashes['stdout'].hexdigest(), 'stderr_sha256':hashes['stderr'].hexdigest(),
+            'executable_sha256':spec['sha256']}
 
 
 def check(step, cwd, lease_fds):
@@ -89,7 +132,7 @@ def check(step, cwd, lease_fds):
     result = invoke(step['check'], cwd, step['timeout_seconds'], lease_fds)
     after = artifact_hash(step, cwd)
     need(before == after, 'independent check modified target artifact')
-    return result
+    return {**result, 'artifact_sha256': after}
 
 
 def valid_pass(result):
@@ -160,26 +203,30 @@ def append(conn, compute_hash, event, record):
 def execute_step(conn, compute_hash, identity, step, prior, lease_fds):
     cwd = Path(step['cwd'])
     pinned(step['check'],cwd); pinned(step['action'],cwd)
+    need(step['check']['sha256'] != step['action']['sha256'],
+         'independent executable required: check and action pins must differ')
     intent = prior.get((step['id'],'MISSION_INTENT'))
     terminal = prior.get((step['id'],'MISSION_RESULT'))
     if terminal:
-        if terminal['status'] in ADVANCED:
+        if terminal['status'] in ADVANCED or terminal['status'] == 'ALREADY_SATISFIED':
             # Replay is never new advancement. Recheck the observed effect.
-            intact = artifact_hash(step,cwd) == terminal['artifact_after_sha256'] and valid_pass(check(step,cwd,lease_fds))
+            recorded = terminal['artifact_before_sha256' if terminal['status'] == 'ALREADY_SATISFIED' else 'artifact_after_sha256']
+            post = check(step,cwd,lease_fds)
+            intact = post['artifact_sha256'] == recorded and valid_pass(post)
             return {**identity,'status':'REPLAYED' if intact else 'DRIFT','previous_status':terminal['status']}
         return {**identity,'status':'REPLAYED','previous_status':terminal['status']}
     if intent:
-        after = artifact_hash(step,cwd)
         post = check(step,cwd,lease_fds)
-        if after is not None and after != intent['artifact_before_sha256'] and valid_pass(post):
+        after = post['artifact_sha256']
+        if after != intent['artifact_before_sha256'] and valid_pass(post):
             record = {**identity,'status':'ADVANCED_AFTER_UNCERTAIN_ACTION','artifact_before_sha256':intent['artifact_before_sha256'],
                       'artifact_after_sha256':after,'postcheck':post,'recovered':True}
         else:
             # An orphaned action may still run. Never replay an unresolved intent.
             return {**identity,'status':'UNRESOLVED_INTENT','postcheck':post,'artifact_after_sha256':after}
     else:
-        before = artifact_hash(step,cwd)
         pre = check(step,cwd,lease_fds)
+        before = pre['artifact_sha256']
         if valid_pass(pre):
             record = {**identity,'status':'ALREADY_SATISFIED','precheck':pre,'artifact_before_sha256':before}
         elif pre['timed_out'] or pre['exit'] != 1:
@@ -188,13 +235,14 @@ def execute_step(conn, compute_hash, identity, step, prior, lease_fds):
             intent = {**identity,'artifact_before_sha256':before,'precheck':pre,'action_sha256':step['action']['sha256']}
             append(conn,compute_hash,'MISSION_INTENT',intent)
             action = invoke(step['action'],cwd,step['timeout_seconds'],lease_fds)
-            after = artifact_hash(step,cwd)
             post = check(step,cwd,lease_fds)
-            improved = after is not None and after != before and valid_pass(post)
+            after = post['artifact_sha256']
+            improved = after != before and valid_pass(post)
             status = ('ADVANCED' if action['exit']==0 and not action['timed_out'] else 'ADVANCED_AFTER_UNCERTAIN_ACTION') if improved else ('NO_ADVANCEMENT' if action['exit']==0 and not action['timed_out'] else 'ACTION_FAILED')
             record = {**identity,'status':status,'artifact_before_sha256':before,'artifact_after_sha256':after,
                       'precheck':pre,'action':action,'postcheck':post}
-    h = append(conn,compute_hash,'MISSION_RESULT',record)
+    event = 'MISSION_DIAGNOSTIC' if record['status'] == 'BASELINE_ERROR' else 'MISSION_RESULT'
+    h = append(conn,compute_hash,event,record)
     return {**record,'receipt_sha256':h}
 
 
@@ -257,8 +305,7 @@ def run(args, connect, compute_hash):
                     # terminal result or repeat a previously recorded one.
                     current = history(conn,plan['mission_id'],plan_hash)
                     if (step['id'],'MISSION_RESULT') not in current:
-                        event = 'MISSION_DIAGNOSTIC' if (step['id'],'MISSION_INTENT') in current else 'MISSION_RESULT'
-                        result['receipt_sha256'] = append(conn,compute_hash,event,result)
+                        result['receipt_sha256'] = append(conn,compute_hash,'MISSION_DIAGNOSTIC',result)
                 results.append(result)
             count = sum(r['status'] in ADVANCED for r in results)
             head = verify_chain(conn,compute_hash)
