@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib
+import types
 import json
 import sqlite3
 import subprocess
@@ -208,17 +210,36 @@ def cmd_memory_bridge(args: argparse.Namespace) -> int:
     return 0
 
 
+def _local_runtime_module(name: str):
+    """Resolve sibling modules per installed directory without changing sys.path."""
+    directory = Path(__file__).resolve().parent
+    namespace = "_apex_continuity_" + hashlib.sha256(str(directory).encode("utf-8")).hexdigest()
+    package = types.ModuleType(namespace)
+    package.__path__ = [str(directory)]
+    package.__package__ = namespace
+    existing = sys.modules.setdefault(namespace, package)
+    if getattr(existing, "__path__", None) != [str(directory)]:
+        raise ImportError("continuity runtime namespace collision")
+    return importlib.import_module(f"{namespace}.{name}")
+
+
 def cmd_mission_run(args: argparse.Namespace) -> int:
-    from mission_run import run
+    run = _local_runtime_module("mission_run").run
     try:
         return run(args, _connect_ledger, _compute_hash)
+    except sqlite3.Error as exc:
+        # A partially committed mission may contain earlier successful results.
+        # Do not report a zero advancement count when state is uncertain.
+        print(json.dumps({"status": "MISSION_ERROR", "new_advancements": None,
+                          "reconciliation_required": True, "error": str(exc)}))
+        return 1
     except (ValueError, OSError, KeyError, TypeError) as exc:
         print(json.dumps({"status": "MISSION_ERROR", "new_advancements": 0, "error": str(exc)}))
         return 1
 
 
 def cmd_repair_verify(args: argparse.Namespace) -> int:
-    from repair_completion import verify_and_record
+    verify_and_record = _local_runtime_module("repair_completion").verify_and_record
 
     return verify_and_record(args, _connect_ledger, _compute_hash)
 
@@ -275,7 +296,16 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    return int(args.func(args))
+    try:
+        return int(args.func(args))
+    except sqlite3.Error as exc:
+        if args.command not in ("ledger-append", "ledger-project", "ledger-verify"):
+            raise
+        # Preserve the legacy diagnostic channel alongside machine-readable recovery.
+        print(str(exc), file=sys.stderr)
+        print(json.dumps({"status": "LEDGER_ERROR", "reconciliation_required": True,
+                          "error": str(exc)}))
+        return 1
 
 
 if __name__ == "__main__":

@@ -14,7 +14,10 @@ import subprocess
 from pathlib import Path, PurePosixPath
 from typing import Any, Callable
 
-from mission_run import append, invoke
+if __package__:
+    from .mission_run import append, invoke
+else:
+    from mission_run import append, invoke
 
 
 def _run(repo: Path, spec: dict[str, Any], timeout: float) -> dict[str, Any]:
@@ -68,6 +71,16 @@ def _consumer_digest(path: Path) -> str | None:
         return None
 
 
+def _worktree_digest(repo: Path, source: str) -> str | None:
+    path = repo / source
+    try:
+        if path.is_symlink() or not path.resolve().is_relative_to(repo) or not path.is_file():
+            return None
+        return _consumer_digest(path)
+    except OSError:
+        return None
+
+
 def _spec(raw: str) -> dict[str, Any]:
     value = json.loads(raw)
     if not isinstance(value, dict) or not isinstance(value.get("path"), str) or not isinstance(value.get("sha256"), str):
@@ -98,24 +111,29 @@ def inspect_repair(args: argparse.Namespace) -> dict[str, Any]:
     integrated = bool(repair and tip and _git(repo, "merge-base", "--is-ancestor", repair, tip).returncode == 0)
     expected = _source_digest(repo, repair, args.source)
     target_source = _source_digest(repo, tip, args.source)
+    source_before = _worktree_digest(repo, args.source)
     consumer_before = _consumer_digest(consumer)
     # Run independent checks even when another gate fails. A failed integration
     # is not a reason to omit useful regression or consumer diagnostics.
     reg = _run(repo, regression, args.timeout)
     between = _checkout(repo, args.target)
+    source_between = _worktree_digest(repo, args.source)
     consumer_between = _consumer_digest(consumer)
     op = _run(repo, probe, args.timeout)
     after = _checkout(repo, args.target)
+    source_after = _worktree_digest(repo, args.source)
     observed = _consumer_digest(consumer)
     stable_checkout = before["pass"] and between["pass"] and after["pass"] and before["target"] == between["target"] == after["target"]
-    matching_source = bool(expected and target_source == expected)
+    matching_source = bool(expected and target_source == expected == source_before == source_between == source_after)
     propagated = bool(target_source and consumer_before == consumer_between == target_source == observed)
     checks = {
         "git_evidence": {"pass": bool(repair and tip), "repair": repair, "target": tip},
         "integration": {"pass": integrated, "ref": args.target},
         "checkout": {"pass": bool(stable_checkout), "before": before, "between": between, "after": after},
         "source": {"pass": matching_source, "path": args.source,
-                   "repair_sha256": expected, "target_sha256": target_source},
+                   "repair_sha256": expected, "target_sha256": target_source,
+                   "worktree_before_sha256": source_before, "worktree_between_sha256": source_between,
+                   "worktree_after_sha256": source_after},
         "consumer": {"pass": propagated, "path": str(consumer), "sha256": observed,
                      "before_sha256": consumer_before},
         "regression": reg,
