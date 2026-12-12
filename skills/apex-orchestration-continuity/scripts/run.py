@@ -217,6 +217,12 @@ def cmd_mission_run(args: argparse.Namespace) -> int:
         return 1
 
 
+def cmd_repair_verify(args: argparse.Namespace) -> int:
+    from repair_completion import verify_and_record
+
+    return verify_and_record(args, _connect_ledger, _compute_hash)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="apex-continuity", description="Portable SHA-256 receipt ledger, multi-repo continuity steward, and hybrid memory bridge")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -258,6 +264,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_mem.add_argument("--tags", nargs="*", default=[])
     p_mem.add_argument("--top-k", type=int, default=5)
     p_mem.set_defaults(func=cmd_memory_bridge)
+    from repair_completion import register
+
+    register(sub, cmd_repair_verify)
     return parser
 
 

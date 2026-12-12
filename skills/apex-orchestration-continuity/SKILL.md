@@ -31,6 +31,14 @@ No exceptions. No workarounds. No shortcuts.
 3. **Amplify and execute forward:** fix failing checks, recover missing functionality, and elevate quality in-turn rather than halting on minor obstacles.
 4. **Verify and ship:** run real tests/probes (`E0`), commit passing work, and record durable handoff state.
 
+## Repair through completion
+
+**Containment and repair commits are intermediate states, never completion. Obstacles are execution problems to solve, never reasons to abandon the mission.** Diagnose and recover legitimate execution routes, fix failing checks, preserve prior work, continue independent useful actions, and return to the affected path. Do not invent approval gates, bypass required checks, or expand spending or access beyond the actual authorization.
+
+Carry repairs through root-cause resolution, independent regression evidence, harmonious integration into the canonical target, propagation to actual consumers, operational verification, and durable readback. An open branch, patch, PR, disabled workflow or green component test does not satisfy closure. Keep exact unresolved operations and recovery steps active; do not substitute a blocker report for execution.
+
+Use `repair-verify` for each named consumer. Supply an explicit target ref, repair commit, repository-relative source, installed artifact, and independent SHA-256-pinned regression and operational executables outside the worktree. The verifier records evidence and actionable `next_actions` in the existing receipt ledger. `LOCAL_VERIFIED` certifies only the named local checkout and consumer at the observed revision; verify remote integration and provider behavior separately. A nonzero result triggers recovery and re-verification, not mission abandonment.
+
 ## Playbook Routing Table
 
 | Playbook | Scope | Output Contract | Reference |
@@ -55,6 +63,7 @@ python3 scripts/run.py ledger-append --db ./mission.db --event-type VERIFY --act
 python3 scripts/run.py ledger-project --db ./mission.db --projection-key eval-v1:case-42 --event-type EVAL_TERMINAL --actor worker --payload "verified result"
 python3 scripts/run.py ledger-verify --db ./mission.db
 python3 scripts/run.py mission-run --db ./mission.db --plan ./plan.json --plan-sha256 "$PLAN_SHA256"
+python3 scripts/run.py repair-verify --help
 python3 scripts/run.py repo-audit <workspace_dir>
 python3 scripts/run.py memory put --db ./memory.db --item-id m1 --text "Verified state" --tags e0
 python3 scripts/run.py memory recall --db ./memory.db --text "verified state" --top-k 5
